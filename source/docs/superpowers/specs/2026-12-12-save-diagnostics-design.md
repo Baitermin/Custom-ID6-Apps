@@ -94,11 +94,17 @@ Every section of the installer's pull (owner's decision: include everything), in
 2. Then the sections that ask the car's modules, which take longest: `lighting`, `mhybrid`, `modules` (about
    30 s), `vehicle` (about 40 s, needs the engine running).
 
-Pass 2 is skipped while any of our apps is talking to the car (owner's decision): if a worker of MBoost,
-MHDLive, MCodes, MStrobe, MTemps, MLaunch, MShift, MService, BM3, MGFlasher, MHybrid or the M Memory recorder is
-running (checked with `pidin`, by the worker names in the installer's app list), the snapshot saves all of pass 1,
-skips pass 2, and writes which worker was running. Pass 2 never runs next to another of our workers, so it can
-never disturb the app being diagnosed.
+Before pass 2, the snapshot waits for our apps to let go of the car (owner's decision). MBoost and MStrobe stop
+their workers as soon as their page is hidden (`mboost.cpp` and `mstrobe.cpp`, on page hide), and pressing the
+button means leaving their page, so they are already stopping; MStrobe first puts the lighting module back in its
+default session. Pass 1 (every app's own logs) is always saved straight away and never waits.
+
+- After pass 1, it checks with `pidin` for any worker of MBoost, MHDLive, MCodes, MStrobe, MTemps, MLaunch,
+  MShift, MService, BM3, MGFlasher, MHybrid or the M Memory recorder (worker names from the installer's app list).
+- If one is running, it waits, checking every second, for up to **15 seconds**.
+- If none is running by then, pass 2 runs. If one still is (in practice the M Memory recorder, which records in
+  the background), pass 2 is skipped and the snapshot says which worker was running. Pass 2 never runs next to
+  another of our workers.
 
 Only `hashes` is left out: it is computed on the PC and the installer adds it at pull time anyway.
 
