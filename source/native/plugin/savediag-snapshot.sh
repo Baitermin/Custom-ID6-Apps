@@ -89,7 +89,7 @@ run() {
     used=$(wc -c < "$part")
     if test $((used / 1024)) -ge $((CAP_KB - 1)); then stopped=full; echo F; echo "(stopped: 3 MB snapshot limit reached)" >> "$part"; fi
 }
-WORKERS='mboost-collector-qnx mshift-qnx mhdlive-qnx mcodes-qnx mstrobe-qnx mtemp-qnx mlaunch-qnx mservice-qnx bm3-qnx mgflasher-qnx mhybrid-qnx mmemory-qnx'
+WORKERS='mboost-collector-qnx mshift-qnx mhdlive-qnx mcodes-qnx mstrobe-qnx mtemp-qnx mlaunch-qnx mservice-qnx bm3-qnx mgflasher-qnx mhybrid-qnx'
 
 section_syslog() {
 echo '=== recent system log (last 200 lines) ==='
@@ -419,17 +419,6 @@ pidin 2>&1 | grep -i -E 'bm3-qnx|mgflasher-qnx'
 echo
 }
 
-section_mmemory() {
-echo '=== M Memory: M Drive recordings (read-only, made when Record was pressed) ==='
-for f in /var/opt/hmi/data/ID5/MMemory-log.txt.previous /var/opt/hmi/data/ID5/MMemory-log.txt; do
-    test -f "$f" || { echo "($f not present)"; continue; }
-    echo "-- $f --"
-    dd if="$f" bs=1048576 count=1 2>/dev/null || echo "(dd could not read $f)"
-done
-pidin 2>&1 | grep -i mmemory-qnx
-echo
-}
-
 pass1() {
     :
     run syslog
@@ -445,7 +434,6 @@ pass1() {
     run mcodes
     run mserviceapp
     run tuneapps
-    run mmemory
 }
 
 section_lighting() {

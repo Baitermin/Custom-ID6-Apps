@@ -31,6 +31,7 @@ APPS = (
     ("BM3", "bm3-qnx", "251"),
     ("MGFlasher", "mgflasher-qnx", "252"),
     ("MHybrid", "mhybrid-qnx", "244"),   # 2026-12-10 docs/superpowers/specs/2026-12-10-mhybrid-design.md
+    ("SaveDiag", "savediag-snapshot.sh", "246"),   # 2026-12-12 docs/superpowers/specs/2026-12-12-save-diagnostics-design.md
 )
 
 # Include image IDs selected at runtime, not only the XML's initial values.
@@ -55,6 +56,7 @@ RUNTIME_IMAGES = {
     "BM3": set(),        # everything is in BM3_screen.pak (tools/tune_app.py)
     "MGFlasher": set(),  # everything is in MGFlasher_screen.pak
     "MHybrid": set(),    # everything is in MHybrid_screen.pak
+    "SaveDiag": set(),   # everything is in SaveDiag_screen.pak
     # src/mstrobe.cpp: base car 57600 + lamp layers 57601-57616, buttons, blank / hint.
     "MStrobe": set(range(57600, 57617)) | set(range(57620, 57627)) | {55998, 59000},
     "MTools": {57750, 55998, 59000},
@@ -87,6 +89,7 @@ EXTRAS = {"MShift": (("out", "mshift-screen-qnx"), ("plugin", "MShift_screen.pak
           "BM3": (("out", "dash-screen-qnx"), ("plugin", "BM3_screen.pak")),               # 2026-12-09
           "MGFlasher": (("out", "dash-screen-qnx"), ("plugin", "MGFlasher_screen.pak")),   # 2026-12-09
           "MHybrid": (("out", "dash-screen-qnx"), ("plugin", "MHybrid_screen.pak")),       # 2026-12-10
+          "SaveDiag": (("out", "dash-screen-qnx"), ("plugin", "SaveDiag_screen.pak")),     # 2026-12-12
           "MStrobe": (("out", "dash-screen-qnx"), ("plugin", "MStrobe_screen.pak")),
           # the car-picture tool (owner's app); full-screen too (2026-11-27)
           # the accent colour tool and its list of our apps' button pictures (tools/make_accent_maps.py)
@@ -186,7 +189,8 @@ def main():
         images = (plugin if args.check else source_of(native, "plugin", f"{app}_ALL_Images.zip")) / f"{app}_ALL_Images.zip"
         texts = plugin / f"{app}_ALL_Texts.zip"
         library = binary / f"lib{app}.so"
-        executable = binary / worker
+        # Save Diagnostics' worker is a shell script (savediag.go writes native/plugin/savediag-snapshot.sh).
+        executable = (destination if args.check else native / "plugin") / worker if worker.endswith(".sh") else binary / worker
         config = ElementTree.parse(manifest)
         if config.findtext("name") != app or config.findtext("config/dependencies/pluginAppConnector/id") != connector:
             raise ValueError(f"{manifest}: app name or connector mismatch")
@@ -201,7 +205,12 @@ def main():
             if archive.testzip() is not None or not archive.namelist():
                 raise ValueError(f"{texts}: invalid or empty archive")
         require_arm(library, 3)
-        require_arm(executable, 2)
+        if worker.endswith(".sh"):
+            script = executable.read_bytes()
+            if not script.startswith(b"#!/bin/sh\n") or b"\r" in script:
+                raise ValueError(f"{executable}: not an LF shell script")
+        else:
+            require_arm(executable, 2)
         copies.extend((path, destination / path.name) for path in (manifest, description, images, texts, library, executable))
         for folder, name in EXTRAS.get(app, ()):
             extra = (destination if args.check else source_of(native, folder, name)) / name
@@ -241,7 +250,7 @@ def main():
         raise ValueError("not part of the payload (stage again): " + ", ".join(str(p) for p in stale))
     if args.check:
         for staged, _ in copies:
-            kind = "plugin" if staged.suffix in (".xml", ".manifest", ".zip", ".pak", ".map") else "out"
+            kind = "plugin" if staged.suffix in (".xml", ".manifest", ".zip", ".pak", ".map", ".sh") else "out"
             current = source_of(native, kind, staged.name) / staged.name
             if staged.parent.parent.name == CARS_DIR:
                 current = native / "plugin" / "mstrobe_cars" / staged.parent.name / staged.name

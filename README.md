@@ -26,6 +26,7 @@ wired ENET cable. The apps appear in iDrive under **My Vehicle** and run full-sc
 | **BM3** | Live settings for a **bootmod3 CustomROM**: switch maps 1-4, burbles, exhaust flap and Active Sound. **Untested on a car.** See [BM3](#bm3). |
 | **MGFlasher** | Live settings for **MG Flasher Custom Code 7.3 to 7.3.4**: map slots, burbles, exhaust flap, Max Cooling, Valet Mode, antilag, ethanol override and the radiator flap. **Untested on a car.** See [MGFlasher](#mgflasher). |
 | **MHybrid** | Plug-in hybrids only: the high-voltage battery live (charge, health, pack voltage and current, power, temperatures, 12 V), eight tiles you choose and a Battery detail view. Reads only. **Untested on a car.** See [MHybrid](#mhybrid). |
+| **Save Diagnostics** | One button that saves a diagnostics snapshot on the car straight after a problem, with no laptop. The next **Pull diagnostics** collects it. Uses at most 15 MB and never fills the iDrive. **Untested on a car.** See [Save Diagnostics](#save-diagnostics). |
 
 BM3 and MGFlasher are unofficial: not made or supported by bootmod3 or MG Flasher. Only one of the two can be
 installed, and only on a car that runs that tune (never with MHD or a stock tune).
@@ -251,6 +252,18 @@ iDrive screen or a menu, and comes back when its page has the controller again.
   **All back to default**.
 - A reading that stops answering shows **--**. If the battery unit never answers, the page says so.
 - **Untested on a car.** Please send **Pull diagnostics** (MHybrid section) after trying it, working or not.
+
+### Save Diagnostics
+
+- **For when something goes wrong on a drive** and you have no laptop with you. Open Save Diagnostics and press
+  **Save diagnostics** straight away, with the **engine running**. It takes about 2 minutes; you can leave the page.
+- If MBoost, MStrobe or another of our apps is still working, it waits up to 15 seconds for it to stop, so their
+  part is saved too. If one is still running after that, it skips only the car module checks.
+- **Space:** each snapshot is at most 3 MB and it keeps the newest 5 (older ones are removed). It does not start, and
+  it stops early, if the iDrive has less than 100 MB free.
+- **Getting them off the car:** next time you have a laptop, run **Pull diagnostics** with **Saved snapshots from Save
+  Diagnostics** ticked. They land in the `SaveDiag-snapshots` folder; send that folder with the rest.
+- **Untested on a car.** Uninstalling it removes the saved snapshots too.
 
 ### MStrobe
 

@@ -81,6 +81,9 @@ worker src/mgf_worker.c src/mgf_proto.c out/core.o -o out/mgflasher-qnx
 # 01 to the DME) over HSFZ or MOST.
 cxx -Isrc -Isdk -O2 -fno-exceptions -fPIC -shared $apps_rescue src/mhybrid.cpp     "$frameworks/libAppFramework.A.so" "$frameworks/libCoreFramework.A.so" -Lout     -Wl,--allow-shlib-undefined -Wl,-soname,libMHybrid.so -o out/libMHybrid.so
 worker src/mhybrid_worker.c src/hybrid_proto.c out/core.o -o out/mhybrid-qnx
+# Save Diagnostics (2026-12-12, docs/superpowers/specs/2026-12-12-save-diagnostics-design.md): full-screen only; its
+# worker is the shell script native/plugin/savediag-snapshot.sh (no program to build).
+cxx -Isrc -Isdk -O2 -fno-exceptions -fPIC -shared $apps_rescue src/savediag.cpp     "$frameworks/libAppFramework.A.so" "$frameworks/libCoreFramework.A.so" -Lout     -Wl,--allow-shlib-undefined -Wl,-soname,libSaveDiag.so -o out/libSaveDiag.so
 # MStrobe: same freeze rescue switch as
 # MBoost/MHDLive/MCodes. mstrobe-qnx is a
 # one-shot HSFZ-only writer with a bounded connect retry (see each worker's header).

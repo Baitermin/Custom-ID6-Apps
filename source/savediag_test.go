@@ -32,7 +32,7 @@ func TestSaveDiagScriptIsTheGoldenFile(t *testing.T) {
 func TestSaveDiagCoversEveryPullSectionButHashes(t *testing.T) {
 	var want, got []string
 	for _, s := range diagSections {
-		if s.key != "hashes" {
+		if s.key != "hashes" && s.key != "savediag" {
 			want = append(want, s.key)
 		}
 	}
@@ -63,7 +63,7 @@ func TestSaveDiagNeverSubscribes(t *testing.T) {
 
 func TestSaveDiagWaitsForCarWorkersOnly(t *testing.T) {
 	w := strings.Join(saveDiagWorkers(), " ")
-	for _, name := range []string{"mboost-collector-qnx", "mstrobe-qnx", "mmemory-qnx", "mhybrid-qnx"} {
+	for _, name := range []string{"mboost-collector-qnx", "mstrobe-qnx", "mhybrid-qnx"} {
 		if !strings.Contains(w, name) {
 			t.Errorf("%s missing from %q", name, w)
 		}
@@ -195,8 +195,8 @@ func TestSaveDiagHostStopsWhenSpaceRunsLow(t *testing.T) {
 
 func TestSaveDiagHostSkipsModuleChecksWhileAWorkerRuns(t *testing.T) {
 	h := newSaveDiagHost(t)
-	out := h.run(saveDiagSmall, []string{"mmemory-qnx"}, "SAVEDIAG_PS=echo /var/opt/hmi/data/ID5/Plugins/MMemory/mmemory-qnx", "SAVEDIAG_WAIT_S=1")
-	if !strings.Contains(out, "W mmemory-qnx\n") || !strings.Contains(out, "K mmemory-qnx\n") || strings.Contains(out, "P lighting") {
+	out := h.run(saveDiagSmall, []string{"mhybrid-qnx"}, "SAVEDIAG_PS=echo /var/opt/hmi/data/ID5/Plugins/MHybrid/mhybrid-qnx", "SAVEDIAG_WAIT_S=1")
+	if !strings.Contains(out, "W mhybrid-qnx\n") || !strings.Contains(out, "K mhybrid-qnx\n") || strings.Contains(out, "P lighting") {
 		t.Fatalf("want W, K and no module section:\n%s", out)
 	}
 	if !strings.Contains(out, "DONE ") {

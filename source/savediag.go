@@ -1,6 +1,10 @@
 package main
 
-import "strings"
+import (
+	"fmt"
+	"regexp"
+	"strings"
+)
 
 // Save Diagnostics (docs/superpowers/specs/2026-12-12-save-diagnostics-design.md): the iDrive button runs the
 // pull's own sections on the car and keeps the output as a snapshot, which the next pull collects. The script is
@@ -9,7 +13,7 @@ import "strings"
 
 // saveDiagPass1 reads the head unit only, the logs a few minutes can overwrite first.
 var saveDiagPass1 = []string{"syslog", "trace", "most", "airplayrx", "processes", "carplaypic", "system", "network",
-	"watchdog", "deps", "mcodes", "mserviceapp", "tuneapps", "mmemory"}
+	"watchdog", "deps", "mcodes", "mserviceapp", "tuneapps"}
 
 // saveDiagPass2 asks the car's modules; it never runs next to another of our workers.
 var saveDiagPass2 = []string{"lighting", "mhybrid", "modules", "vehicle"}
@@ -177,4 +181,35 @@ func saveDiagScript(sections []diagSection, workers []string) string {
 	b.WriteString("\npass1\n")
 	b.WriteString(saveDiagTail)
 	return b.String()
+}
+
+const saveDiagDir = root + "/SaveDiag/snapshots/"
+
+var saveDiagName = regexp.MustCompile(`^snapshot-\d{8}-\d{6}\.txt$`)
+
+// fetchSaveDiagSnapshots copies every finished snapshot (never a .part still being written) for the pull. Read-only.
+func fetchSaveDiagSnapshots(r remoteRunner) (snaps map[string][]byte, failed []string, err error) {
+	list, err := r.run(`for f in `+saveDiagDir+`*; do test -f "$f" && echo "$f"; done; exit 0`, nil, 64<<10)
+	if err != nil {
+		return nil, nil, fmt.Errorf("could not list Save Diagnostics snapshots: %w", err)
+	}
+	snaps = map[string][]byte{}
+	for _, p := range strings.Split(string(list), "\n") {
+		p = strings.TrimSpace(p)
+		name := strings.TrimPrefix(p, saveDiagDir)
+		if p == "" || strings.HasSuffix(name, ".part") {
+			continue
+		}
+		if !strings.HasPrefix(p, saveDiagDir) || !saveDiagName.MatchString(name) {
+			failed = append(failed, name+" (unexpected name, skipped)")
+			continue
+		}
+		out, runErr := runMutation(r, "cat "+p, nil, 4<<20)
+		if runErr != nil {
+			failed = append(failed, name)
+			continue
+		}
+		snaps[name] = out
+	}
+	return snaps, failed, nil
 }

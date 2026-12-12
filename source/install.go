@@ -529,6 +529,12 @@ echo '--- random devices (OpenSSL needs one) ---'
 ls -la /dev/random /dev/urandom 2>&1
 echo
 `},
+	// Save Diagnostics (2026-12-12): the snapshots saved on the car with its button. Only the list here; the finished
+	// files are copied whole into SaveDiag-snapshots\ (fetchSaveDiagSnapshots). Nothing on the car is deleted.
+	{"savediag", "Saved snapshots from Save Diagnostics", `echo '=== Save Diagnostics: snapshots saved on the car (copied whole into SaveDiag-snapshots) ==='
+ls -la ` + root + `/SaveDiag/snapshots 2>&1
+echo
+`},
 	{"hashes", "Framework hashes", ""}, // computed in Go, see pullDiagnostics
 }
 
@@ -1206,6 +1212,9 @@ var apps = []plugin{
 	{"MGFlasher", "mgflasher-qnx", "252", []string{"dash-screen-qnx", "MGFlasher_screen.pak"}},
 	// MHybrid (2026-12-10, docs/superpowers/specs/2026-12-10-mhybrid-design.md): plug-in hybrids' HV battery, read-only.
 	{"MHybrid", "mhybrid-qnx", "244", []string{"dash-screen-qnx", "MHybrid_screen.pak"}},
+	// Save Diagnostics (2026-12-12, docs/superpowers/specs/2026-12-12-save-diagnostics-design.md): one button saves a
+	// diagnostics snapshot on the car; its worker is the shell script savediag.go builds from diagSections.
+	{"SaveDiag", "savediag-snapshot.sh", "246", []string{"dash-screen-qnx", "SaveDiag_screen.pak"}},
 	// M Apps (2026-12-07): MShift, MBoost, MTemps, MLaunch and MStrobe in one plugin with a strip of buttons on the
 	// left. Its workers are the five apps' own files; one full-screen window program for all five, mapps-screen-qnx,
 	// instead of mshift-screen-qnx and dash-screen-qnx; one pack per app. Never installed next to any of the five
@@ -2049,6 +2058,8 @@ var appExtraFiles = map[string][]string{
 	// MHybrid: the tile choice, the units, what the worker reads and its log.
 	"MHybrid": {"MHybrid-tiles", "MHybrid-units", "MHybrid-poll", "MHybrid-tiles.tmp", "MHybrid-units.tmp",
 		"MHybrid-poll.tmp", "MHybrid-log.txt", "MHybrid-log.txt.previous"},
+	// Save Diagnostics: the folder with its snapshots.
+	"SaveDiag": {"SaveDiag"},
 }
 
 // M Apps keeps its five apps' settings and records in the same files, so uninstalling M Apps on its own takes
@@ -2213,6 +2224,8 @@ func displayName(name string) string {
 		return "BM3 (live settings, works with bootmod3 CustomROMs)"
 	case "MGFlasher":
 		return "MGFlasher (live settings, works with MG Flasher Custom Code 7.3)"
+	case "SaveDiag":
+		return "Save Diagnostics: save diagnostics on the car right after a problem; the next diagnostic pull collects them."
 	case "MHybrid":
 		return "MHybrid (plug-in hybrid battery, live)"
 	}
