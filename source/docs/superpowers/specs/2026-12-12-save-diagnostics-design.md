@@ -139,6 +139,34 @@ checks that the two lists stay the same.
   folder, exactly like a pull today; nothing new leaves the car.
 - Commits as CalgonDD; release only with the owner's approval.
 
+## Lessons from earlier apps (owner: "make sure we don't have any of the same issues")
+
+Each is a requirement, with the place the fix already lives so the builder reuses it:
+
+1. **M Memory reboot (issue 24).** A MOST 05.00.001 Notification Set made M cars' `most` process trip the
+   watchdog and reboot the unit. The pull's `vehicle` section sends that Notification with `--subscribe`. The
+   snapshot runs `vehicle` **without `--subscribe`**: listen-only, nothing sent on MOST (`most_vehicle.c`,
+   `vehicle_probe(..., subscribe=0, ...)`). A test checks the snapshot script never contains `--subscribe`.
+2. **Looper starvation freeze (Nov 18).** Busy work on the HMI threads starved `tHMI_App`. The plugin only starts
+   the helper and returns; it uses the shared rescue (`hmi_rescue.h`, 50 ms) like every other app.
+3. **MTools blank page (issue 4).** On some cars `waitpid` gives ECHILD for a live child, so an app thought its
+   helper had ended. The plugin checks its helper with `kill(pid, 0)` as `diagnostic_worker.h` does, not
+   `waitpid` alone.
+4. **MOST fallback never loaded (Nov 18).** Spawned programs lacked `/opt/sys/lib`. The script sets
+   `LD_LIBRARY_PATH=/lib:/usr/lib:/boot/lib:/opt/sys/lib` and its own `PATH` (no `head` on this unit's PATH).
+5. **Endless 1-2 ms timers (Nov 30).** `CHmiTimer::_setTimer`'s second number is the repeat period. Any timer
+   the plugin uses follows the existing apps' tick pattern, not a new raw `_setTimer` call.
+6. **Plugin methods named start/stop** clash with the SDK's `PluginApp::start()/stop()`. Never use those names.
+7. **Page switches.** iDrive sends focus_out, a context change and hidden for the old page; a knob resting on a
+   strip button loads that button's page in the background. A press only counts on the press event while the
+   page is visible (MStrobe's `visible_` guard), so a save is never started by a page switch.
+8. **Pull section too slow took SSH down (2026-11-18).** Each section keeps its own time limit; the 4-minute cap
+   is a backstop.
+9. **Host tests that only counted spawns.** Tests check the spawned program's arguments against the files the
+   installer actually puts on the car.
+10. **Uninstall and reinstall.** Unique app ID; uninstall removes the plugin and the snapshots folder; reinstall
+    keeps snapshots.
+
 ## Risks to check on the car first
 
 - The script runs as a child of HmiMain3D, not over SSH. Its user and environment are not recorded anywhere. The
