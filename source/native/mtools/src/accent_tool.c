@@ -12,7 +12,8 @@
  * --apply and --restore (and the automatic restore) also do our apps' buttons (src/accent_apps.h, design 0.12): the
  * knob rings and the Active/On frames listed in accent-apps.map, originals kept in MTools-accent/apps/. They follow
  * the system result (coloured on 0/17, factory on 15/16); their errors are logged and never change the exit code.
- *   options: --brand <HMI_BRAND>       only 00 (BMW theme, ro/bmw) is supported
+ *   options: --brand <HMI_BRAND>       only 00 (BMW theme, ro/bmw) is supported (owner 2026-12-12: M cars keep
+ *                                      recolouring these BMW-theme files; an F80 reported no error)
  *
  * Safety (as the car picture tool, src/picture_tool.c):
  *   - only files whose sha256 is BMW's factory file (or our saved factory copy of it) are ever used as the source;
@@ -304,6 +305,12 @@ static int apps_set(const char* hex) {
                         sha_is(lv, ln, m.files[g].sha);
             if (other) { free(lv); continue; }
             og = read_alloc(orig, &on);
+            /* 2026-12-12 (owner's car: MHD Live went back to V1): only a file we recoloured from this saved original
+             * is ours; any other version (MHD Live V2's pack) is left alone, never overwritten with the original. */
+            if (og && sha_is(og, on, mf->sha) &&
+                !(strstr(mf->file, ".pak") ? acc_pak_ours(og, on, lv, ln, &m, f) : acc_zip_check(og, on, lv, ln, &m, f))) {
+                free(og); og = 0;
+            }
             if (!og || !sha_is(og, on, mf->sha)) {
                 fprintf(stderr, "apps: %s is another version, skipped\n", live);
                 free(lv); free(og); continue;

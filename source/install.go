@@ -887,12 +887,22 @@ func sshConnect(in vehicleInput) (*ssh.Client, net.Conn, string, error) {
 			return client, socket, fingerprint, err
 		}
 		if attempt == sshAttempts {
-			return client, socket, fingerprint, fmt.Errorf("%w (%d tries over %d s: the head unit accepted the connection but answered too slowly; wait until iDrive has settled, with no app open, and try again)",
-				err, sshAttempts, int(time.Since(started).Seconds()))
+			return client, socket, fingerprint, fmt.Errorf("%w (%d tries over %d s: %s)",
+				err, sshAttempts, int(time.Since(started).Seconds()), sshRetryHint(err, in.Head))
 		}
 		time.Sleep(time.Duration(attempt) * time.Second)
 	}
 	return client, socket, fingerprint, err
+}
+
+// sshRetryHint: what to do after the last try. Issue 15: when nothing answered on port 22 at all (a dial failure), the
+// usual cause is a wrong head-unit IP, not a slow head unit.
+func sshRetryHint(err error, head string) string {
+	if strings.Contains(err.Error(), "could not reach head unit SSH") {
+		return "nothing answered on SSH port 22 at " + head + "; check the head-unit IP (the main iDrive processor is " +
+			"usually 169.254.199.119) and that your SSH tool shows SSH as enabled"
+	}
+	return "the head unit accepted the connection but answered too slowly; wait until iDrive has settled, with no app open, and try again"
 }
 
 // transientDialError reports whether err looks like a network hiccup worth
@@ -1668,12 +1678,18 @@ fi
 
 // reapplyAccent runs after the read-back check (the published files are exactly the staged ones by then). Best
 // effort: a failure leaves the buttons factory orange, never fails the install.
+// Issue 20 (2026-12-12): MTools keeps each app's uncoloured files in MTools-accent/apps/<app>/; after an install those
+// copies are of the OLD version, and an MTools from before v1.8.7 wrote them back over the new files (a 750Li got the
+// old MStrobe screen, blank buttons). They are removed first: the freshly installed files are the new originals.
 func reapplyAccent(r remoteRunner, selected []plugin) {
+	forget := ""
 	for _, app := range selected {
 		if slices.Contains(accentApps, app.name) {
-			_, _ = runMutation(r, reapplyAccentScript, nil, 4096) // recolouring every app can take longer than 8 s
-			return
+			forget += "rm -rf '" + root + "/MTools-accent/apps/" + app.name + "'\n"
 		}
+	}
+	if forget != "" {
+		_, _ = runMutation(r, forget+reapplyAccentScript, nil, 4096) // recolouring every app can take longer than 8 s
 	}
 }
 

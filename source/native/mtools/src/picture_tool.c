@@ -8,7 +8,7 @@
  *                                         the factory picture back after 3 starts in a row that never ran for
  *                                         a minute (src/picture_guard.h; nothing to do without a probation)
  *   mtools-picture-qnx --healthy          this iDrive start has run for a minute
- *   options: --brand <HMI_BRAND value>     (default 00 = BMW theme)
+ *   options: --brand <HMI_BRAND value>     (default 00 = BMW theme; M cars: src/hero_path.h)
  *
  * Crash-loop protection (owner 2026-11-30): the user's file is never written as it is. It is checked in full,
  * then rewritten into the plainest PNG (canonical_picture(): signature, IHDR, standard zlib picture data, IEND),
@@ -49,6 +49,7 @@
 enum { MAX_PNG = 512 * 1024 };
 #include "png_check.h"   /* PIC_W, PIC_H, be32(), valid_picture(), canonical_picture() */
 #include "picture_guard.h"
+#include "hero_path.h"
 
 static const char kCarplayIni[] = "/var/opt/conn/carplay/carplay.ini";
 static const char kSystemMount[] = "/fs/sda0";
@@ -99,22 +100,6 @@ static long read_file(const char* path, unsigned char* buf) {
 
 
 /* "Model=F22-NBTEvo-0716" in the car's CarPlay settings gives the series, e.g. F22. */
-static int car_series(char out[4]) {
-    FILE* f = fopen(kCarplayIni, "r");
-    char line[256];
-    int found = 0;
-    if (!f) return 0;
-    while (!found && fgets(line, sizeof line, f)) {
-        if (strncmp(line, "Model=", 6) == 0 && (line[6] == 'F' || line[6] == 'G' || line[6] == 'I') &&
-            line[7] >= '0' && line[7] <= '9' && line[8] >= '0' && line[8] <= '9') {
-            out[0] = line[6]; out[1] = line[7]; out[2] = line[8]; out[3] = 0;
-            found = 1;
-        }
-    }
-    fclose(f);
-    return found;
-}
-
 static int run_mount(const char* option) {
     const char* argv[] = {"/bin/mount", option, kSystemMount, 0};
     int status = 0;
@@ -231,18 +216,15 @@ int main(int argc, char** argv) {
         mode = "--restore";
     }
 
-    if (!strcmp(brand, "00")) brand_dir = "bmw";
-    else { fprintf(stderr, "unsupported HMI_BRAND %s\n", brand); return 12; }
-    if (!car_series(series)) { fprintf(stderr, "car model not found in %s\n", kCarplayIni); return 12; }
+    if (!hero_series(kCarplayIni, series)) { fprintf(stderr, "car model not found in %s\n", kCarplayIni); return 12; }
     for (i = 0; i < 4; ++i) lower[i] = (char)((series[i] >= 'A' && series[i] <= 'Z') ? series[i] + 32 : series[i]);
-    snprintf(target, sizeof target,
-             "%s/opt/hmi/ID5/data/ro/%s/id6l/assetDB/Domains/Main/Heroes/hero_myvehicle_%s/id6hero_%s.png",
-             kSystemMount, brand_dir, series, lower);
+    /* src/hero_path.h: ro/bmw or ro/bmwm (M cars, issues 29 and 30). */
+    brand_dir = hero_pick(kSystemMount, brand, series, target, sizeof target);
+    if (!brand_dir) { fprintf(stderr, "no picture for %s under ro/bmw or ro/bmwm (HMI_BRAND %s)\n", series, brand); return 12; }
     snprintf(factory_copy, sizeof factory_copy,
              "%s/repository/istep/opt/hmi/ID5/data/ro/%s/id6l/assetDB/Domains/Main/Heroes/hero_myvehicle_%s/id6hero_%s.png",
              kSystemMount, brand_dir, series, lower);
     snprintf(backup, sizeof backup, "%s/factory_%s_%s.png", kBackupDir, brand_dir, series);
-    if (access(target, F_OK) != 0) { fprintf(stderr, "no picture at %s\n", target); return 12; }
 
     /* The factory picture: our saved copy, else the update repository's copy, else (first install only)
      * the picture currently on the system partition. */

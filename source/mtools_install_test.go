@@ -142,6 +142,39 @@ func TestInstallReappliesTheAccentToOurApps(t *testing.T) {
 	}
 }
 
+// Issue 20 (Josh's 750Li, accent FF00FF): installing the new MStrobe re-applied the accent with the car's older MTools,
+// which wrote its saved copy of the OLD MStrobe screen over the new one (27 pictures instead of 120: blank buttons).
+// The saved copies of the apps just installed are removed before --apps, so no MTools version can write them back.
+func TestReapplyAccentForgetsTheInstalledAppsSavedCopiesFirst(t *testing.T) {
+	byName := map[string]plugin{}
+	for _, app := range apps {
+		byName[app.name] = app
+	}
+	r := &recordRunner{}
+	reapplyAccent(r, []plugin{byName["MStrobe"], byName["MBoost"], byName["MHDLive"]})
+	if len(r.cmds) != 1 {
+		t.Fatalf("expected one script, got %q", r.cmds)
+	}
+	script := r.cmds[0]
+	tool := strings.Index(script, `"$tool" --apps`)
+	for _, name := range []string{"MStrobe", "MHDLive"} {
+		at := strings.Index(script, `rm -rf '`+root+`/MTools-accent/apps/`+name+`'`)
+		if at < 0 || at > tool {
+			t.Fatalf("%s's saved copy must be removed before --apps:\n%s", name, script)
+		}
+	}
+	if strings.Contains(script, "apps/MBoost") || strings.Contains(script, "apps/MCodes") {
+		t.Fatalf("only the installed accent apps' copies are removed:\n%s", script)
+	}
+	sh, err := exec.LookPath("sh")
+	if err != nil {
+		t.Skip("no sh on this host")
+	}
+	if out, err := exec.Command(sh, "-n", "-c", script).CombinedOutput(); err != nil {
+		t.Fatalf("script does not parse: %v\n%s", err, out)
+	}
+}
+
 // deadAfterAccent: the car's SSH connection is lost while the accent colour tool runs (its 8 s limit closes the
 // socket), so every later command fails too.
 type deadAfterAccent struct {
