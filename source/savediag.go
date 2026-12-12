@@ -1,0 +1,180 @@
+package main
+
+import "strings"
+
+// Save Diagnostics (docs/superpowers/specs/2026-12-12-save-diagnostics-design.md): the iDrive button runs the
+// pull's own sections on the car and keeps the output as a snapshot, which the next pull collects. The script is
+// built here from diagSections so the two never drift; native/plugin/savediag-snapshot.sh is its checked-in copy
+// (savediag_test.go keeps them equal).
+
+// saveDiagPass1 reads the head unit only, the logs a few minutes can overwrite first.
+var saveDiagPass1 = []string{"syslog", "trace", "most", "airplayrx", "processes", "carplaypic", "system", "network",
+	"watchdog", "deps", "mcodes", "mserviceapp", "tuneapps", "mmemory"}
+
+// saveDiagPass2 asks the car's modules; it never runs next to another of our workers.
+var saveDiagPass2 = []string{"lighting", "mhybrid", "modules", "vehicle"}
+
+// saveDiagWorkers are the workers that talk to the car. AirPlay's receiver and MTools' snow don't.
+func saveDiagWorkers() []string {
+	var out []string
+	seen := map[string]bool{"airplay-receiver-qnx": true, "mtools-snow-qnx": true, "savediag-snapshot.sh": true}
+	for _, app := range apps {
+		if !seen[app.worker] {
+			seen[app.worker] = true
+			out = append(out, app.worker)
+		}
+	}
+	return out
+}
+
+const saveDiagHead = `#!/bin/sh
+# Save Diagnostics snapshot. GENERATED from the installer's diagnostics sections by savediag.go - do not edit.
+# Output, one line each: P <section>, W <worker>, K <worker>, L (low space), F (3 MB full),
+# DONE <file> <bytes>, or E space|busy|write.
+PATH=/bin:/usr/bin:/sbin:/usr/sbin:/proc/boot:$PATH; export PATH
+LD_LIBRARY_PATH=/lib:/usr/lib:/boot/lib:/opt/sys/lib; export LD_LIBRARY_PATH
+ROOT=${SAVEDIAG_ROOT:-/var/opt/hmi/data/ID5}
+DIR="$ROOT/SaveDiag/snapshots"
+LOCK="$ROOT/SaveDiag/saving"
+WAIT=${SAVEDIAG_WAIT_S:-15}
+CAP_KB=3072
+FLOOR_KB=102400
+SECTION_S=${SAVEDIAG_SECTION_S:-45}
+TOTAL_S=240
+start=$SECONDS
+
+free_kb() {
+    if test -n "$SAVEDIAG_FREE_KB_FILE"; then cat "$SAVEDIAG_FREE_KB_FILE"; return; fi
+    if test -n "$SAVEDIAG_FREE_KB"; then echo "$SAVEDIAG_FREE_KB"; return; fi
+    line=$(df -k "$ROOT" 2>/dev/null | tail -1)
+    set -- $line
+    # a long device name puts the numbers on their own line: blocks used available capacity mount
+    if test $# -ge 6; then echo "$4"; else echo "$3"; fi
+}
+space_ok() {
+    f=$(free_kb)
+    case "$f" in ''|*[!0-9]*) return 1;; esac
+    test "$f" -ge $FLOOR_KB
+}
+running() {
+    if test -n "$SAVEDIAG_PS"; then $SAVEDIAG_PS; else pidin 2>/dev/null; fi
+}
+busy_worker() {
+    list=$(running)
+    for w in $WORKERS; do
+        case "$list" in *"$w"*) echo "$w"; return;; esac
+    done
+}
+
+mkdir -p "$DIR" 2>/dev/null
+if ! mkdir "$LOCK" 2>/dev/null; then
+    old=$(cat "$LOCK/pid" 2>/dev/null)
+    if test -n "$old" && kill -0 "$old" 2>/dev/null; then echo "E busy"; exit 0; fi
+fi
+echo $$ > "$LOCK/pid"
+finish() { rm -rf "$LOCK"; }
+
+if ! space_ok; then echo "E space"; finish; exit 0; fi
+rm -f "$DIR"/*.part
+set -- $(ls "$DIR" 2>/dev/null | grep '^snapshot-.*\.txt$' | sort)
+while test $# -gt 4; do rm -f "$DIR/$1"; shift; done
+
+name=snapshot-$(date +%Y%m%d-%H%M%S).txt
+part="$DIR/$name.part"
+if ! { echo "=== Save Diagnostics snapshot (format 1) ==="; } > "$part" 2>/dev/null; then echo "E write"; finish; exit 0; fi
+{
+    echo "saved: $(date)"
+    echo "-- since boot --"
+    pidin info 2>&1 | grep -i boot
+    echo "-- installed apps --"
+    ls "$ROOT/Plugins" 2>&1
+    echo
+} >> "$part"
+
+stopped=
+run() {
+    test -n "$stopped" && return
+    if test $((SECONDS - start)) -ge $TOTAL_S; then stopped=time; echo "(stopped: 4-minute limit; later sections not saved)" >> "$part"; return; fi
+    used=$(wc -c < "$part")
+    left=$((CAP_KB - 1 - used / 1024))   # 1 KB kept for the closing notes
+    if test $left -le 0; then stopped=full; echo F; return; fi
+    if ! space_ok; then stopped=low; echo L; echo "(stopped: under 100 MB free on the iDrive)" >> "$part"; return; fi
+    echo "P $1"
+    # The time limit cuts off the writer, not the section: a command the section started can't hold the save
+    # open (killing the section's shell would leave its children holding the pipe).
+    ( section_$1 ) 2>&1 | dd obs=1024 2>/dev/null | dd bs=1024 count=$left 2>/dev/null >> "$part" &
+    d=$!
+    # Poll, don't wait: a shell's wait on a pipeline waits for every process in it, the hung one included.
+    i=0
+    while kill -0 $d 2>/dev/null; do
+        if test $i -ge $SECTION_S; then
+            kill -9 $d 2>/dev/null
+            echo "(section $1 cut off after $SECTION_S s)" >> "$part"
+            break
+        fi
+        sleep 1
+        i=$((i + 1))
+    done
+    used=$(wc -c < "$part")
+    if test $((used / 1024)) -ge $((CAP_KB - 1)); then stopped=full; echo F; echo "(stopped: 3 MB snapshot limit reached)" >> "$part"; fi
+}
+`
+
+const saveDiagTail = `
+if test -z "$stopped"; then
+    busy=
+    i=0
+    while :; do
+        b=$(busy_worker)
+        if test -z "$b"; then busy=; break; fi
+        if test "$b" != "$busy"; then echo "W $b"; fi
+        busy=$b
+        if test $i -ge $WAIT; then break; fi
+        sleep 1
+        i=$((i + 1))
+    done
+    if test -n "$busy"; then
+        echo "K $busy"
+        echo "=== module checks skipped: $busy was still running after ${WAIT} s ===" >> "$part"
+    else
+        pass2
+    fi
+fi
+final="$DIR/$name"
+mv "$part" "$final"
+bytes=$(wc -c < "$final")
+echo "DONE $name $((bytes + 0))"
+finish
+exit 0
+`
+
+func saveDiagScript(sections []diagSection, workers []string) string {
+	byKey := map[string]string{}
+	for _, s := range sections {
+		byKey[s.key] = s.script
+	}
+	var b strings.Builder
+	b.WriteString(saveDiagHead)
+	b.WriteString("WORKERS='" + strings.Join(workers, " ") + "'\n")
+	pass := func(fn string, keys []string) {
+		var calls []string
+		for _, k := range keys {
+			script, ok := byKey[k]
+			if !ok {
+				continue
+			}
+			if k == "vehicle" {
+				// Listen-only: the Notification Set rebooted M cars (issue 24).
+				script = strings.ReplaceAll(script, " --subscribe", "")
+			}
+			b.WriteString("\nsection_" + k + "() {\n" + script + "}\n")
+			calls = append(calls, "    run "+k)
+		}
+		b.WriteString("\n" + fn + "() {\n    :\n" + strings.Join(calls, "\n") + "\n}\n")
+	}
+	pass("pass1", saveDiagPass1)
+	pass("pass2", saveDiagPass2)
+	b.WriteString("\npass1\n")
+	b.WriteString(saveDiagTail)
+	return b.String()
+}
