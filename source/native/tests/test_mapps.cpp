@@ -384,7 +384,7 @@ int main(){
         assert(high_beam_runs==runs+1);
     }
 
-    // OPTION "Button 2: choose pattern" (60 + 1 + 9000) while on MTemps (review 2026-12-12): M Apps switches to MStrobe
+    // OPTION "Button 2: choose pattern" (90 + 1 + 9000) while on MTemps (review 2026-12-12): M Apps switches to MStrobe
     // and sets its page after the settle time; MStrobe's patterns view must still be the one shown and reachable.
     {
         assert(app->deliver(0,kMAppsStripPress0+2,bmw::Parcel(true))==1);
@@ -392,7 +392,7 @@ int main(){
         assert(g_mapps_active==2);
         unsigned alias=0;
         for(unsigned i=0;i<sizeof kMAppsOptionAlias/sizeof kMAppsOptionAlias[0];++i)
-            if(kMAppsOptionAlias[i][1]==9061u)alias=kMAppsOptionAlias[i][0];
+            if(kMAppsOptionAlias[i][1]==9091u)alias=kMAppsOptionAlias[i][0];
         assert(alias);
         app->deliver(P,1,bmw::Parcel(false));                               // OPTION open over the page
         assert(app->deliver(0,alias,bmw::Parcel(true))==1);
