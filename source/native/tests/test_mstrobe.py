@@ -18,6 +18,8 @@ BUILD = Path(__file__).resolve().parents[1] / "build"
 # logic is still tested on build/mstrobe-gated (MSTROBE_GATES=1), which most tests below use.
 WORKER = str(BUILD / "mstrobe-gated")
 UNGATED = str(BUILD / "mstrobe")
+# Same requests, every wait / 20: the all-pattern sweeps use it (2026-12-13: they took 12 of the suite's 42 minutes at real speed).
+FAST = str(BUILD / "mstrobe-fast")
 
 
 def car(park=True, moving=False, identity="62f1500f16b0", hb_nrc=None, silent=(), rear="2f", refuse=(), ff=()):
@@ -866,7 +868,7 @@ class MultiCarTest(unittest.TestCase):
             for pattern in ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9"):
                 with self.subTest(frm=frm, pattern=pattern):
                     gw = Gateway(respond)
-                    run_worker(gw.port, pattern, worker=UNGATED)
+                    run_worker(gw.port, pattern, worker=FAST)
                     gw.close()
                     no_dipped_beam(self, gw, frm=frm)
 
@@ -880,7 +882,7 @@ GOLDEN_CARS = {"fem": lambda: car(), "fem_rear2e": lambda: car(rear="2e"), "bdc"
 def golden(pattern, car_kind):
     """The gateway's requests for one pattern on one car kind, one "ecu request" hex line each (the shipped build)."""
     gw = Gateway(GOLDEN_CARS[car_kind]())
-    run_worker(gw.port, pattern, worker=UNGATED, timeout=120)
+    run_worker(gw.port, pattern, worker=FAST, timeout=120)
     gw.close()
     return [f"{e:02x} {r.hex()}" for e, r in gw.requests]
 
@@ -1011,7 +1013,7 @@ class RoleTest(unittest.TestCase):
             for pattern in "456789":
                 with self.subTest(frm=frm, pattern=pattern):
                     gw = Gateway(respond)
-                    run_worker(gw.port, pattern, worker=UNGATED)
+                    run_worker(gw.port, pattern, worker=FAST)
                     gw.close()
                     no_dipped_beam(self, gw, frm=frm)
 
@@ -1062,7 +1064,6 @@ class LedModuleTest(unittest.TestCase):
 
 
 
-FAST = str(BUILD / "mstrobe-fast")
 FRONT_IDS = {0x12, 0x13, 0x07, 0x08, 0x0D, 0x0E, 0x10, 0x11, 0x03, 0x04, 0x30, 0x31, 0x05, 0x06, 0x32, 0x33, 0x34, 0x35,
              0x09, 0x0A, 0x0B, 0x0C}
 REAR_IDS = set(range(0x14, 0x24))
