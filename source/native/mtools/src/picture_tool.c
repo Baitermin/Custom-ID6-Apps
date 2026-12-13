@@ -23,7 +23,9 @@
  *
  * Exit codes (the plugin turns these into the status line):
  *   0 done            10 no picture on USB     11 picture wrong size or format
- *   12 car model or picture folder unknown     13 factory backup failed
+ *   12 car model not readable from carplay.ini 13 factory backup failed
+ *   24 car model not recognised               25 iDrive's picture list has no picture for this car
+ *   26 no M picture for this car and its brand is not BMW (00)
  *   14 could not make the partition writable  15 write failed, old picture kept
  *   16 written file did not verify, factory picture put back
  *   19 written file did not verify AND putting the factory picture back failed (choose Restore)
@@ -185,7 +187,7 @@ int main(int argc, char** argv) {
     const char* source = 0;
     const char* brand = "00";
     const char* brand_dir;
-    char series[4], lower[4], target[512], factory_copy[512], backup[512], usb_path[256];
+    char series[4], rel[400], target[512], factory_copy[512], backup[512], usb_path[256];
     long new_n = 0, factory_n = -1, canon_n = 0;
     int i, automatic = 0, had_probation, result;
     guard_state guard;
@@ -217,13 +219,15 @@ int main(int argc, char** argv) {
     }
 
     if (!hero_series(kCarplayIni, series)) { fprintf(stderr, "car model not found in %s\n", kCarplayIni); return 12; }
-    for (i = 0; i < 4; ++i) lower[i] = (char)((series[i] >= 'A' && series[i] <= 'Z') ? series[i] + 32 : series[i]);
     /* src/hero_path.h: ro/bmw or ro/bmwm (M cars, issues 29 and 30). */
-    brand_dir = hero_pick(kSystemMount, brand, series, target, sizeof target);
-    if (!brand_dir) { fprintf(stderr, "no picture for %s under ro/bmw or ro/bmwm (HMI_BRAND %s)\n", series, brand); return 12; }
-    snprintf(factory_copy, sizeof factory_copy,
-             "%s/repository/istep/opt/hmi/ID5/data/ro/%s/id6l/assetDB/Domains/Main/Heroes/hero_myvehicle_%s/id6hero_%s.png",
-             kSystemMount, brand_dir, series, lower);
+    if (!hero_flag(series)) { fprintf(stderr, "car model %s not recognised\n", series); return 24; }
+    if (hero_pick(kSystemMount, brand, hero_flag(series), rel, sizeof rel) != 0) {
+        fprintf(stderr, "no picture for %s in iDrive's picture list (HMI_BRAND %s)\n", series, brand);
+        return strcmp(brand, "00") ? 26 : 25;
+    }
+    snprintf(target, sizeof target, "%s/opt/hmi/ID5/data/ro/%s", kSystemMount, rel);
+    snprintf(factory_copy, sizeof factory_copy, "%s/repository/istep/opt/hmi/ID5/data/ro/%s", kSystemMount, rel);
+    brand_dir = !strncmp(rel, "bmwm/", 5) ? "bmwm" : "bmw";   /* the backup keeps its old name: factory_<theme>_<model> */
     snprintf(backup, sizeof backup, "%s/factory_%s_%s.png", kBackupDir, brand_dir, series);
 
     /* The factory picture: our saved copy, else the update repository's copy, else (first install only)

@@ -119,7 +119,7 @@ const char* pictureResult(int code, bool restoring) {
                               : "Your picture is installed. It shows after iDrive restarts.";
     case 10: return "No mtools-picture.png in the root of the USB stick.";
     case 11: return "mtools-picture.png must be a 378 x 243 pixel PNG with transparency (8-bit RGBA).";
-    case 12: return "The car picture for this model was not found. Nothing changed.";
+    case 12: return "Could not read the car model. Nothing changed.";
     case 13: return "Could not save the factory picture first. Nothing changed.";
     case 14: return "The system partition could not be opened for writing. Nothing changed.";
     case 15: return "Writing failed. The old picture is still in place.";
@@ -131,6 +131,9 @@ const char* pictureResult(int code, bool restoring) {
     case 21: return "The factory picture was put back after failed iDrive starts. Restart iDrive now.";
     case 22: return "The safety check for the new picture could not be set up. Nothing changed.";
     case 23: return "The picture could not be prepared safely. Nothing changed.";
+    case 24: return "This car model is not recognised. Nothing changed.";
+    case 25: return "iDrive has no car picture for this model. Nothing changed.";
+    case 26: return "Car pictures are not supported for this brand. Nothing changed.";
     default: return "The picture tool stopped unexpectedly. Nothing was confirmed.";
     }
 }
