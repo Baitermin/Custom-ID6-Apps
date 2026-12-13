@@ -1311,6 +1311,10 @@ int main(int argc, char **argv) {
         (void)request(&link, lamp_ecu(), normal, sizeof normal, normal_ok, sizeof normal_ok, reply);
     }
     if (result && !cancelled) (void)emit(result);
+    /* GitHub #20: without this a pattern that played and one that found no lamp left the same log. D played,
+       L no usable lamp, E/N refused/no answer, U module not found, X not on this car, B busy, G no gateway. */
+    if (stopped_only) {} else if (result) diag_link_event(&link, "mstrobe ended: %c", result);
+    else diag_link_event(&link, "mstrobe ended: %s", cancelled ? "stopped" : "refused (see above)");
     diag_link_close(&link);
     return 0;
 }

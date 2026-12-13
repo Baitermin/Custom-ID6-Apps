@@ -771,6 +771,15 @@ class MultiCarTest(unittest.TestCase):
         self.assertFalse([r for e, r in gw.requests if e == 0x72 and r[:1] != b"\x22"])
         no_dipped_beam(self, gw)
 
+    def test_every_job_logs_how_it_ended(self):
+        # GitHub #20 (Josh, 2026-12-13): button patterns 4-9 started and left no line, so his log could not say
+        # whether they played.
+        gw = Gateway(bdc_car())
+        result, _ = run_worker(gw.port, "4", worker=FAST)
+        gw.close()
+        self.assertEqual(result.stdout[-1:], b"D")
+        self.assertIn(b"mstrobe ended: D", result.stderr)
+
     def test_bdc_rear_wigwag_goes_through_the_one_module(self):
         gw = Gateway(bdc_car())
         result, _ = run_worker(gw.port, "8", worker=UNGATED)
