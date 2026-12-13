@@ -7,8 +7,8 @@
 // one real button; src/dash_screen.c draws everything. Nothing is written to iDrive.
 // Rules (lessons from earlier apps, spec section "Lessons from earlier apps"):
 //   - Handlers only note presses; tick() acts on them, one per tick, and only while the page is showing.
-//   - One save at a time. Leaving the page or the plugin's destroy does not stop a save: the script has its own
-//     limits, and a cut-off save leaves a .part file the next save deletes.
+//   - One save at a time. Leaving the page does not stop a save. The plugin's destroy closes the pipe, so the script
+//     ends at its next status line (SIGPIPE); the .part it leaves is deleted by the next save, its stale lock taken over.
 //   - The script is checked with reap_worker (diagnostic_worker.h: kill(pid, 0) on QNX, issue 4) and the pipe's end.
 #ifndef HMI_RESCUE_APP
 #define HMI_RESCUE_APP "SaveDiag"
@@ -323,7 +323,7 @@ class SaveDiag : public bmw::PluginApp {
         ++generation_;
         tickRunning_ = false;
         visibleMask_ = 0;
-        child_ = -1;   // a running save carries on: the script has its own limits
+        child_ = -1;   // not killed: closing the pipe ends the script at its next status line
         if (pipe_ >= 0) { close(pipe_); pipe_ = -1; }
         saving_ = false;
         dash_.shutdown();
@@ -365,7 +365,7 @@ public:
         return true;
     }
     virtual bool onInit() {
-        trace_start(kScript);
+        // No trace_start: its sink is "<worker> --hmi-trace" and this app's worker is the snapshot script itself.
 #ifdef HMI_RESCUE
         rescue_start();
 #endif

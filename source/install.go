@@ -2095,7 +2095,7 @@ cleanup() {
             fi
             if test -d "$tx/settings-$app"; then
                 for file in "$tx/settings-$app"/*; do
-                    test -f "$file" || continue
+                    test -e "$file" || continue
                     "$ops" move "$file" "$root/${file##*/}" || failed=1
                 done
             fi

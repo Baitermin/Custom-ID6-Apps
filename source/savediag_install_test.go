@@ -97,3 +97,11 @@ func TestSaveDiagScriptIsStagedAsAShellScript(t *testing.T) {
 		t.Fatal("stage_payload.py does not stage Save Diagnostics")
 	}
 }
+
+// The snapshots are a folder: a failed uninstall must put it back like the other apps' files.
+func TestSaveDiagUninstallRollbackRestoresTheFolder(t *testing.T) {
+	script := string(uninstallScript("/tmp/tx", appsNamed(t, "SaveDiag")))
+	if !strings.Contains(script, `test -e "$file" || continue`) || strings.Contains(script, `test -f "$file" || continue`) {
+		t.Fatal("rollback skips folders kept in settings-<app>")
+	}
+}

@@ -2,6 +2,8 @@
 # Save Diagnostics snapshot. GENERATED from the installer's diagnostics sections by savediag.go - do not edit.
 # Output, one line each: P <section>, W <worker>, K <worker>, L (low space), F (3 MB full),
 # DONE <file> <bytes>, or E space|busy|write.
+# Only the page's button runs it, with no arguments; started any other way (say as a trace sink) it does nothing.
+test $# -eq 0 || exit 0
 PATH=/bin:/usr/bin:/sbin:/usr/sbin:/proc/boot:$PATH; export PATH
 LD_LIBRARY_PATH=/lib:/usr/lib:/boot/lib:/opt/sys/lib; export LD_LIBRARY_PATH
 ROOT=${SAVEDIAG_ROOT:-/var/opt/hmi/data/ID5}
@@ -17,10 +19,13 @@ start=$SECONDS
 free_kb() {
     if test -n "$SAVEDIAG_FREE_KB_FILE"; then cat "$SAVEDIAG_FREE_KB_FILE"; return; fi
     if test -n "$SAVEDIAG_FREE_KB"; then echo "$SAVEDIAG_FREE_KB"; return; fi
-    line=$(df -k "$ROOT" 2>/dev/null | tail -1)
-    set -- $line
-    # a long device name puts the numbers on their own line: blocks used available capacity mount
-    if test $# -ge 6; then echo "$4"; else echo "$3"; fi
+    # QNX df, as in every pull: "device blocks used available capacity mount", in 512-byte blocks (no -k, no tail
+    # on the car). Count from the end: available is third from last.
+    set -- $(${SAVEDIAG_DF:-df "$ROOT"} 2>/dev/null)
+    test $# -ge 3 || return
+    while test $# -gt 3; do shift; done
+    case "$1" in ''|*[!0-9]*) return;; esac
+    echo $(($1 / 2))
 }
 space_ok() {
     f=$(free_kb)
@@ -28,7 +33,9 @@ space_ok() {
     test "$f" -ge $FLOOR_KB
 }
 running() {
-    if test -n "$SAVEDIAG_PS"; then $SAVEDIAG_PS; else pidin 2>/dev/null; fi
+    # pidin arg shows each process's arguments, so every app's always-on "<worker> --hmi-trace" sink is left out
+    # (if pidin arg fails, plain pidin: then the sink counts as busy, which only skips the module checks)
+    { if test -n "$SAVEDIAG_PS"; then $SAVEDIAG_PS; else pidin arg 2>/dev/null || pidin 2>/dev/null; fi; } | grep -v -e --hmi-trace
 }
 busy_worker() {
     list=$(running)
@@ -47,8 +54,9 @@ finish() { rm -rf "$LOCK"; }
 
 if ! space_ok; then echo "E space"; finish; exit 0; fi
 rm -f "$DIR"/*.part
-set -- $(ls "$DIR" 2>/dev/null | grep '^snapshot-.*\.txt$' | sort)
-while test $# -gt 4; do rm -f "$DIR/$1"; shift; done
+set -- "$DIR"/snapshot-*.txt   # a glob comes out sorted: oldest first
+test -f "$1" || set --
+while test $# -gt 4; do rm -f "$1"; shift; done
 
 name=snapshot-$(date +%Y%m%d-%H%M%S).txt
 part="$DIR/$name.part"
@@ -62,12 +70,16 @@ if ! { echo "=== Save Diagnostics snapshot (format 1) ==="; } > "$part" 2>/dev/n
     echo
 } >> "$part"
 
+# Size in KB from ls -l (no wc on the car); unreadable counts as full, so the 3 MB cap can't be lost.
+used_kb() {
+    set -- $(ls -l "$part" 2>/dev/null)
+    case "$5" in ''|*[!0-9]*) echo $CAP_KB;; *) echo $(($5 / 1024));; esac
+}
 stopped=
 run() {
     test -n "$stopped" && return
     if test $((SECONDS - start)) -ge $TOTAL_S; then stopped=time; echo "(stopped: 4-minute limit; later sections not saved)" >> "$part"; return; fi
-    used=$(wc -c < "$part")
-    left=$((CAP_KB - 1 - used / 1024))   # 1 KB kept for the closing notes
+    left=$((CAP_KB - 1 - $(used_kb)))   # 1 KB kept for the closing notes
     if test $left -le 0; then stopped=full; echo F; return; fi
     if ! space_ok; then stopped=low; echo L; echo "(stopped: under 100 MB free on the iDrive)" >> "$part"; return; fi
     echo "P $1"
@@ -81,13 +93,15 @@ run() {
         if test $i -ge $SECTION_S; then
             kill -9 $d 2>/dev/null
             echo "(section $1 cut off after $SECTION_S s)" >> "$part"
+            # its worker may still run: start nothing next to it
+            b=$(busy_worker)
+            if test -n "$b"; then stopped=cut; echo "K $b"; echo "(later sections skipped: $b was still running)" >> "$part"; fi
             break
         fi
         sleep 1
         i=$((i + 1))
     done
-    used=$(wc -c < "$part")
-    if test $((used / 1024)) -ge $((CAP_KB - 1)); then stopped=full; echo F; echo "(stopped: 3 MB snapshot limit reached)" >> "$part"; fi
+    if test $(used_kb) -ge $((CAP_KB - 1)); then stopped=full; echo F; echo "(stopped: 3 MB snapshot limit reached)" >> "$part"; fi
 }
 WORKERS='mboost-collector-qnx mshift-qnx mhdlive-qnx mcodes-qnx mstrobe-qnx mtemp-qnx mlaunch-qnx mservice-qnx bm3-qnx mgflasher-qnx mhybrid-qnx'
 
@@ -518,7 +532,7 @@ echo
 }
 
 section_vehicle() {
-echo '=== MOST vehicle data probe (FBlock 05.00 from the V850; listen, then Get + Notification, then clear) ==='
+echo '=== MOST vehicle data probe (FBlock 05.00 from the V850; listen only: the snapshot never subscribes) ==='
 dir="/var/opt/hmi/data/ID5/Plugins/MStrobe"
 worker="$dir/mstrobe-qnx"
 gateway=$(cat "$dir/gateway-ip.txt" 2>/dev/null)

@@ -263,7 +263,7 @@ iDrive screen or a menu, and comes back when its page has the controller again.
   it stops early, if the iDrive has less than 100 MB free.
 - **Getting them off the car:** next time you have a laptop, run **Pull diagnostics** with **Saved snapshots from Save
   Diagnostics** ticked. They land in the `SaveDiag-snapshots` folder; send that folder with the rest.
-- **Untested on a car.** Uninstalling it removes the saved snapshots too.
+- **Untested on a car.** Uninstalling it clears the saved snapshots from the car (the installer keeps a copy in its uninstall backup).
 
 ### MStrobe
 

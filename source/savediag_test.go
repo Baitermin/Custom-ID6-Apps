@@ -5,6 +5,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -241,5 +242,93 @@ func TestSaveDiagHostCutsOffAHungSection(t *testing.T) {
 	}
 	if !strings.Contains(out, "P trace") || !strings.Contains(out, "DONE ") {
 		t.Fatalf("the save did not carry on after the hung section:\n%s", out)
+	}
+}
+
+// Review fixes (2026-12-13).
+
+// Every app keeps a "<worker> --hmi-trace" trace sink running: it is not a busy worker.
+func TestSaveDiagHostIgnoresTheTraceSink(t *testing.T) {
+	h := newSaveDiagHost(t)
+	out := h.run(saveDiagSmall, []string{"mstrobe-qnx"}, "SAVEDIAG_PS=echo 12 /x/Plugins/MStrobe/mstrobe-qnx --hmi-trace", "SAVEDIAG_WAIT_S=1")
+	if strings.Contains(out, "W ") || !strings.Contains(out, "P lighting\n") {
+		t.Fatalf("the trace sink held back the module checks:\n%s", out)
+	}
+}
+
+// Launched with arguments (for example as a trace sink) the script does nothing.
+func TestSaveDiagScriptIgnoresArguments(t *testing.T) {
+	h := newSaveDiagHost(t)
+	script := filepath.Join(t.TempDir(), "s.sh")
+	if err := os.WriteFile(script, []byte(saveDiagScript(saveDiagSmall, nil)), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command(h.sh, script, "--hmi-trace")
+	cmd.Env = append(os.Environ(), h.env...)
+	out, err := cmd.CombinedOutput()
+	if err != nil || len(out) != 0 || len(h.files("*")) != 0 {
+		t.Fatalf("err %v out %q files %v", err, out, h.files("*"))
+	}
+}
+
+// QNX df (no -k, 512-byte blocks, as in real pulls): the free space is read from the end of its line.
+func TestSaveDiagHostReadsThePlainDfLine(t *testing.T) {
+	h := newSaveDiagHost(t)
+	out := h.run(saveDiagSmall, nil, "SAVEDIAG_FREE_KB=", "SAVEDIAG_DF=echo /dev/hd0t177 277192672 96717032 180475640 35% /mnt/data/")
+	if !strings.Contains(out, "DONE ") {
+		t.Fatalf("plenty of space refused:\n%s", out)
+	}
+	out = h.run(saveDiagSmall, nil, "SAVEDIAG_FREE_KB=", "SAVEDIAG_DF=echo /dev/hd0t177 277192672 96717032 150000 99% /mnt/data/")
+	if strings.TrimSpace(out) != "E space" {
+		t.Fatalf("75 MB free (150000 blocks) was not refused:\n%s", out)
+	}
+	out = h.run(saveDiagSmall, nil, "SAVEDIAG_FREE_KB=", "SAVEDIAG_DF=false")
+	if strings.TrimSpace(out) != "E space" {
+		t.Fatalf("no df output was not refused:\n%s", out)
+	}
+}
+
+// A module check cut off by the time limit may leave its worker running: no further section starts next to it.
+func TestSaveDiagHostStopsAfterACutOffLeavesAWorker(t *testing.T) {
+	h := newSaveDiagHost(t)
+	ps := filepath.Join(t.TempDir(), "ps")
+	os.WriteFile(ps, nil, 0o644)
+	sections := []diagSection{
+		{"syslog", "", "echo 'syslog line'\n"},
+		{"lighting", "", "echo mstrobe-qnx > '" + filepath.ToSlash(ps) + "'; sleep 20\n"},
+		{"modules", "", "echo 'module line'\n"},
+	}
+	out := h.run(sections, []string{"mstrobe-qnx"}, "SAVEDIAG_PS=cat "+filepath.ToSlash(ps), "SAVEDIAG_SECTION_S=1", "SAVEDIAG_WAIT_S=1")
+	if strings.Contains(out, "P modules") || !strings.Contains(out, "DONE ") {
+		t.Fatalf("a section started next to a cut-off worker:\n%s", out)
+	}
+}
+
+// Only reading flags ever reach a worker, and the always-on pass never starts one.
+func TestSaveDiagWorkersOnlyRead(t *testing.T) {
+	allowed := map[string]bool{"--host": true, "--most": true, "--identify": true, "--probe": true, "--scan": true, "--vehicle-probe": true}
+	script := saveDiagScript(diagSections, saveDiagWorkers())
+	for _, line := range strings.Split(script, "\n") {
+		if !strings.Contains(line, `"$worker"`) && !strings.Contains(line, "set -- --") {
+			continue
+		}
+		for _, f := range regexp.MustCompile(`--[a-z-]+`).FindAllString(line, -1) {
+			if !allowed[f] {
+				t.Errorf("worker flag %s is not on the read-only list: %s", f, line)
+			}
+		}
+	}
+	for _, s := range diagSections {
+		if slices.Contains(saveDiagPass1, s.key) && strings.Contains(s.script, `"$worker"`) {
+			t.Errorf("pass 1 section %s starts a worker", s.key)
+		}
+	}
+}
+
+// The snapshot's vehicle section only listens, and its heading says so.
+func TestSaveDiagVehicleHeadingSaysListenOnly(t *testing.T) {
+	script := saveDiagScript(diagSections, saveDiagWorkers())
+	if strings.Contains(script, "Get + Notification") || !strings.Contains(script, "listen only") {
+		t.Fatal("vehicle heading still describes the pull's Get + Notification")
 	}
 }
