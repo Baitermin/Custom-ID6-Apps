@@ -645,10 +645,22 @@ static void battery(int *fd) {
    the right identifier. */
 static const char flap_variant_file[]=ID6_DATA_ROOT "/MCodes-flap-variant";
 
+/* V8/V12 cars have a second DME at 0x13 with the other bank's flap (GitHub issue 40, G11 750i: only one side
+   moved). It gets the same command after the first DME answers; the result is the first DME's. Whether there is
+   one is asked once (400 ms) and saved: 1 there, 2 not, so single-DME cars wait only on the first probe. */
+static const char flap_dme2_file[]=ID6_DATA_ROOT "/MCodes-flap-dme2";
 static int flap_send(int *fd, unsigned char hi, unsigned char lo, const unsigned char *data, unsigned size, unsigned *nrc) {
     unsigned char request[8]={0x2f,hi,lo}, reply[16];
+    unsigned dme2, nrc2;
+    int n, m;
     memcpy(request+3,data,size);
-    return diag_request(fd,0x12,request,3+size,reply,sizeof reply,2000,nrc);
+    n = diag_request(fd,0x12,request,3+size,reply,sizeof reply,2000,nrc);
+    dme2 = state_digit(flap_dme2_file);
+    if ((n >= 3 || n == -2) && dme2 != 2 && running) {
+        m = diag_request(fd,0x13,request,3+size,reply,sizeof reply,dme2 == 1 ? 2000u : 400u,&nrc2);
+        if (dme2 != 1) (void)save_state(flap_dme2_file, m == -1 ? 2u : 1u);
+    }
+    return n;
 }
 static int flap_release(int *fd, unsigned char hi, unsigned char lo, unsigned *nrc) {
     static const unsigned char end[]={0x00};
