@@ -463,7 +463,7 @@ class MStrobe : public bmw::PluginApp {
             propsView_ = -1;   // iDrive (or M Apps) may have reset the buttons: set them again
             reloadWanted_ = true;
             dash_.pageShown();
-            ensureTick();
+            ensureTick(0u);   // opened: the full-screen program starts on the next turn, not a poll later (2026-12-13)
         } else {
             dash_.pageHidden();
             stopWorker();

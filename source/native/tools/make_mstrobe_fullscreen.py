@@ -40,6 +40,7 @@ import fs_tiles  # noqa: E402
 import make_dash_pack  # noqa: E402
 import make_screen_pack  # noqa: E402
 import plain_page  # noqa: E402
+import pack_index  # noqa: E402  the picture index (tools/pack_index.py, 2026-12-13)
 
 NATIVE = Path(__file__).resolve().parents[1]
 APP = "MStrobe"
@@ -258,7 +259,7 @@ def build(images_zip=None, pack=None, header=True):
             ox, oy, cw, ch, words = make_screen_pack.runs(cell)
             out += [code, advance, (ox - px) & 0xFFFFFFFF, (oy - py) & 0xFFFFFFFF, cw, ch] + words
     pack = pack or NATIVE / "plugin" / f"{APP}_screen.pak"
-    pack.write_bytes(struct.pack(f"<{len(out)}I", *out))
+    pack.write_bytes(pack_index.with_index(struct.pack(f"<{len(out)}I", *out)))
     if not header:
         return pack, kept
 

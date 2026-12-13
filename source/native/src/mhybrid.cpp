@@ -248,7 +248,7 @@ class MHybrid : public bmw::PluginApp {
         if (visible) visibleMask_ |= 1u << (Page - 100u);
         else visibleMask_ &= ~(1u << (Page - 100u));
         if (Page == 100u && visible) backoff_.reset();
-        ensureTick();
+        ensureTick(visible ? 0u : kTickMs);   // opened: the full-screen program starts on the next turn, not a poll later (2026-12-13)
         dashPages(nowMs(), visible);
         return true;
     }

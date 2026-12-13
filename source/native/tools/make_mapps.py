@@ -34,6 +34,7 @@ NATIVE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(NATIVE / "tools"))
 import make_screen_pack  # noqa: E402
 from system_fonts import FONTS  # noqa: E402  Arial installed on this computer (not shipped)
+import pack_index  # noqa: E402  the picture index (tools/pack_index.py, 2026-12-13)
 
 PLUGIN = NATIVE / "plugin"
 W, H, BAND = 1280, 480, 44
@@ -132,7 +133,8 @@ def ring_picture():
 
 def read_words(path):
     raw = path.read_bytes()
-    return list(struct.unpack(f"<{len(raw) // 4}I", raw))
+    w = list(struct.unpack(f"<{len(raw) // 4}I", raw))
+    return w[:w[-3]] if w and w[-1] == pack_index.INDEX_MAGIC else w   # the pack without its index
 
 
 def read_picture(w, at):
@@ -291,7 +293,7 @@ def mapps_pack(app, source=None, target=None):
             for code, advance, ox, oy, pic in glyphs:
                 gx, gy, gpic = scaled(ox, oy, pic, t)
                 out += [code, t.size(advance) & 0xFFFFFFFF] + picture_words(gx, gy, gpic)
-    data = struct.pack(f"<{len(out)}I", *out)
+    data = pack_index.with_index(struct.pack(f"<{len(out)}I", *out))
     (target or PLUGIN / f"MApps_{app}_screen.pak").write_bytes(data)
     return t, len(data)
 

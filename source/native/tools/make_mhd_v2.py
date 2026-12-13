@@ -26,6 +26,7 @@ import fs_tiles  # noqa: E402
 import make_mhd_fullscreen as classic  # noqa: E402
 import make_screen_pack  # noqa: E402
 import plain_page  # noqa: E402
+import pack_index  # noqa: E402  the picture index (tools/pack_index.py, 2026-12-13)
 
 NATIVE = Path(__file__).resolve().parents[1]
 APP = "MHDLive"
@@ -205,7 +206,7 @@ def build_pack(path):
         ox, oy, cw, ch, words = make_screen_pack.runs(images[image_id])
         out += [image_id, ox & 0xFFFFFFFF, oy & 0xFFFFFFFF, cw, ch] + words
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(struct.pack(f"<{len(out)}I", *out))
+    path.write_bytes(pack_index.with_index(struct.pack(f"<{len(out)}I", *out)))
     return len(images), len(comps)
 
 

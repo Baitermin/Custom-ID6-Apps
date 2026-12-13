@@ -7,7 +7,7 @@
 // full-screen program (src/dash_screen.c) with every "show", 10 times a second while showing is allowed. The rules
 // are MShift's and MHDLive's, car-tested: the picture steps aside at once (a UDP datagram from the handler, never an
 // iDrive write) for reverse gear, park distance control switching on, another iDrive screen, focus loss, the app's
-// settings pages and a hidden page; it comes back 300 ms after the page has the focus again (1.5 s after reverse /
+// settings pages and a hidden page; it comes back 100 ms (was 300, 2026-12-13) after the page has the focus again (1.5 s after reverse /
 // PDC end). PDC (owner 2026-11-27): switching on hides it; it does not hold it down while PDC stays reported on. A
 // program that stops while its picture is up gets "--restore". Each held-back reason is traced once (screen_wait).
 #ifndef DASH_CTL_H
@@ -37,7 +37,7 @@ struct DashConfig {
 
 class DashCtl {
 public:
-    enum { kOwnPageMs = 400u, kShowMs = 300u, kSettleMs = 1500u, kReverseGear = 2, kPdcActive = 1, kTextMax = 127 };   // = DV_TEXT_MAX (src/dash_view.h)
+    enum { kOwnPageMs = 400u, kShowMs = 100u, kSettleMs = 1500u, kReverseGear = 2, kPdcActive = 1, kTextMax = 127 };   // = DV_TEXT_MAX (src/dash_view.h)
 
     DashCtl() : app_(0), available_(false), child_(-1), control_(-1), status_(-1), state_(SCREEN_DOWN), seq_(0),
                 asked_(false), quitting_(false), blocked_(false), pdc_held_(false), settings_(false), visible_(false),

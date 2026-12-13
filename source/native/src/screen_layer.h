@@ -301,54 +301,62 @@ static int sl_post(sl_layer *l) {
     return rc;
 }
 
+/* Makes our LayerManager surface (a see-through post) and sets its size and opacity; it stays out of iDrive's render
+ * order, so nothing shows. The programs call it at start, while the plugin's show delay runs (2026-12-13: it took
+ * ~120 ms of each first show, car trace 2026-12-10); sl_show calls it if that failed. 0 = ready. */
+static int sl_prepare(sl_layer *l, int (*stop)(void *), void *stop_arg) {
+    char out[2048];
+    int i;
+    if (l->surface_ready) return 0;
+    memset(sl_back(l), 0, (size_t)SL_W * SL_H * 4u);
+    i = sl_post(l);                                  /* transparent: makes the LayerManager surface */
+    sl_logf(l, "first_post rc=%d", i);
+    for (i = 0; i < 10; ++i) {
+        const char *k;
+        long long native = -1;
+        if (stop && stop(stop_arg)) return -2;
+        sl_lm(l, out, sizeof out,
+              "set surface %u source region 0 0 %d %d; " SL_ENV SL_LMC " set surface %u destination region 0 0 %d %d; "
+              SL_ENV SL_LMC " set surface %u opacity 1.0; " SL_ENV SL_LMC " get surface %u",
+              l->surface, l->lw, l->lh, l->surface, l->lw, l->lh, l->surface, l->surface);
+        k = strstr(out, "native surface:");
+        if (k) native = strtoll(k + 15, 0, 10);
+        if (native > 0 && native != 4294967295LL) {
+            sl_logf(l, "surface_ready id=%u native=%lld tries=%d", l->surface, native, i + 1);
+            l->surface_ready = 1;
+            return 0;
+        }
+        sl_sleep_ms(200);
+    }
+    sl_logf(l, "fail step=surface_not_created");
+    return -1;
+}
+
 /* Makes the layer visible; the caller has drawn and posts the frame right after. stop() is asked between the
  * slow steps, so a hide that arrives meanwhile cuts it short. 0 = shown. */
 static int sl_show(sl_layer *l, int (*stop)(void *), void *stop_arg) {
     unsigned ids[SL_MAX_ORDER + 1], with[SL_MAX_ORDER + 1];
     char list[200], out[2048];
-    int n, i;
-    if (!l->surface_ready) {
-        memset(sl_back(l), 0, (size_t)SL_W * SL_H * 4u);
-        i = sl_post(l);                                  /* transparent: makes the LayerManager surface */
-        sl_logf(l, "first_post rc=%d", i);
-        for (i = 0; i < 10; ++i) {
-            const char *k;
-            long long native = -1;
-            if (stop && stop(stop_arg)) return -2;
-            sl_lm(l, out, sizeof out,
-                  "set surface %u source region 0 0 %d %d; " SL_ENV SL_LMC " set surface %u destination region 0 0 %d %d; "
-                  SL_ENV SL_LMC " set surface %u opacity 1.0; " SL_ENV SL_LMC " get surface %u",
-                  l->surface, l->lw, l->lh, l->surface, l->lw, l->lh, l->surface, l->surface);
-            k = strstr(out, "native surface:");
-            if (k) native = strtoll(k + 15, 0, 10);
-            if (native > 0 && native != 4294967295LL) {
-                sl_logf(l, "surface_ready id=%u native=%lld tries=%d", l->surface, native, i + 1);
-                l->surface_ready = 1;
-                break;
-            }
-            sl_sleep_ms(200);
-        }
-        if (!l->surface_ready) {
-            sl_logf(l, "fail step=surface_not_created");
-            return -1;
-        }
-    }
+    int n, i = sl_prepare(l, stop, stop_arg);
+    if (i != 0) return i;
     if (stop && stop(stop_arg)) return -2;
     n = sl_read_order(l, ids, SL_MAX_ORDER);
     if (n <= 0) {
         sl_logf(l, "refused reason=%s", n < 0 ? "no_render_order" : "empty_render_order");
         return -1;
     }
-    if (ids[0] != l->surface) {
+    if (stop && stop(stop_arg)) return -2;
+    if (ids[0] != l->surface) {   /* one LayerManagerControl run for order and visibility (~65 ms each, car trace) */
         n = sl_without(ids, n, l->surface);
         with[0] = l->surface;
         for (i = 0; i < n; ++i) with[i + 1] = ids[i];
         sl_format_order(with, n + 1, list, sizeof list);
-        sl_lm(l, out, sizeof out, "set layer " SL_HMI_LAYER " render order %s", list);
+        sl_lm(l, out, sizeof out, "set layer " SL_HMI_LAYER " render order %s; " SL_ENV SL_LMC " set surface %u visibility 1",
+              list, l->surface);
         sl_logf(l, "render_order_set %s", list);
+    } else {
+        sl_lm(l, out, sizeof out, "set surface %u visibility 1", l->surface);
     }
-    if (stop && stop(stop_arg)) return -2;
-    sl_lm(l, out, sizeof out, "set surface %u visibility 1", l->surface);
     l->shown = 1;
     return 0;
 }

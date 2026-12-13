@@ -283,7 +283,12 @@ class MTools : public bmw::PluginApp {
         if (!dash_.available()) return;
         if (anyVisible()) {
             noPageSince_ = 0;
-            if (!dashVisible_) { dash_.pageShown(); dashVisible_ = true; }
+            if (!dashVisible_) {
+                dash_.pageShown();
+                dashVisible_ = true;
+                ++generation_;   // opened: a new tick chain from now, so the full-screen program starts at once (2026-12-13)
+                scheduleTick(0u);
+            }
         } else if (dashVisible_) {
             if (!noPageSince_) noPageSince_ = now;
             if (now - noPageSince_ >= kPageGoneMs) { dash_.pageHidden(); dashVisible_ = false; noPageSince_ = 0; }
@@ -472,11 +477,11 @@ class MTools : public bmw::PluginApp {
         addHandler(id, h);
     }
 
-    void scheduleTick() {
+    void scheduleTick(int delay = -1) {
         bmw::Parcel data;
         data.writeUInt32(kTickKey);
         data.writeUInt32(generation_);
-        post(bmw::Message(kDataUpdateMessage, data), dashVisible_ ? kDashTickMs : kTickMs);
+        post(bmw::Message(kDataUpdateMessage, data), delay >= 0 ? static_cast<unsigned>(delay) : dashVisible_ ? kDashTickMs : kTickMs);
     }
 
     // ---- the tick ----

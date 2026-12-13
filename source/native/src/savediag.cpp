@@ -238,7 +238,7 @@ class SaveDiag : public bmw::PluginApp {
         trace("page100_%s", visible ? "shown" : "hidden");
         if (visible && !visibleMask_) listWanted_ = true;   // read the folder in tick, not here
         visibleMask_ = visible ? 1u : 0u;
-        ensureTick();
+        ensureTick(visible ? 0u : kTickMs);   // opened: the full-screen program starts on the next turn, not a poll later (2026-12-13)
         dashPages(nowMs(), visible);
         return true;
     }
