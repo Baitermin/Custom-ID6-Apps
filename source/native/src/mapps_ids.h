@@ -9,7 +9,7 @@ static const unsigned kMAppsStripSelect0 = 5900u, kMAppsStripPress0 = 5510u;   /
 static const unsigned kMAppsPlainModel = 5991u;   // the page's picture: the active app's
 static const unsigned kMAppsPlainImage[kMAppsCount] = {50002, 50004, 50006, 50007, 50009};
 // The OPTION menu's act-at-once entries: {raAction, the entry's own action, app}
-static const unsigned kMAppsOptionAlias[][3] = {{5585, 8045, 3}, {5586, 8046, 3}, {5587, 9060, 4}, {5588, 9061, 4}, {5589, 9062, 4}, {5590, 9063, 4}, {5591, 9027, 4}, {5592, 9028, 4}, {5593, 9029, 4}, {5594, 9030, 4}, {5595, 9032, 4}, {5596, 9026, 4}, {5597, 9031, 4}};
+static const unsigned kMAppsOptionAlias[][3] = {{5585, 8045, 3}, {5586, 8046, 3}, {5587, 9090, 4}, {5588, 9091, 4}, {5589, 9092, 4}, {5590, 9093, 4}, {5591, 9027, 4}, {5592, 9028, 4}, {5593, 9029, 4}, {5594, 9030, 4}, {5595, 9032, 4}, {5596, 9026, 4}, {5597, 9031, 4}};
 // Its settings entries' raActions (run just before iDrive opens the settings page)
 static const unsigned kMAppsSettingsAlias[] = {5580, 5581, 5582, 5583, 5584};
 #define MAPPS_RING_MODEL0 7990u   // version-2 packs (src/dash_ctl.h); MShift's pack: 250
@@ -50,7 +50,7 @@ static const unsigned kMAppsMStrobeModels[] = {9051, 9065};
 static const unsigned kMAppsMStrobeImages[][2] = {{57625, 50010}};
 static const unsigned kMAppsMStrobeSelects[] = {9420, 9421, 9422, 9423, 9424, 9425, 9440, 9441, 9442, 9443, 9444, 9445, 9446, 9447, 9448, 9449, 9450, 9451, 9452, 9453, 9454, 9455, 9456};
 static const unsigned kMAppsMStrobeButtons[] = {9210, 9211, 9212, 9213, 9214, 9215, 9266, 9267, 9268, 9269, 9270, 9271, 9272, 9273, 9274, 9275, 9276, 9277, 9278, 9279, 9280, 9281, 9282};   // its own buttons on the page (shown only while it is active; 0 = none)
-static const unsigned kMAppsMStrobePresses[] = {9020, 9021, 9022, 9023, 9033, 9024, 9050, 9051, 9052, 9053, 9054, 9055, 9040, 9041, 9042, 9043, 9044, 9045, 9046, 9047, 9048, 9056, 9057};   // their actions
+static const unsigned kMAppsMStrobePresses[] = {9020, 9021, 9022, 9023, 9033, 9024, 9094, 9095, 9052, 9053, 9054, 9055, 9040, 9041, 9042, 9043, 9044, 9045, 9046, 9047, 9048, 9056, 9057};   // their actions
 static const unsigned char kMAppsMStrobeButtonShown[] = {1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};   // 1: shown when the app is; 0: the app shows it itself
 
 #endif

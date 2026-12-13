@@ -23,18 +23,18 @@
       <raAction id="46" />
       <raAction id="47" />
       <raAction id="48" />
-      <raAction id="50" />
-      <raAction id="51" />
       <raAction id="52" />
       <raAction id="53" />
       <raAction id="54" />
       <raAction id="55" />
       <raAction id="56" />
       <raAction id="57" />
-      <raAction id="60" />
-      <raAction id="61" />
-      <raAction id="62" />
-      <raAction id="63" />
+      <raAction id="90" />
+      <raAction id="91" />
+      <raAction id="92" />
+      <raAction id="93" />
+      <raAction id="94" />
+      <raAction id="95" />
       <raAction id="420" />
       <raAction id="421" />
       <raAction id="422" />
@@ -99,10 +99,10 @@
     <hmiStates>
       <hmiState id="100" text="MStrobe">
         <optionComponents>
-          <button id="290" action="60" text="Button 1: choose pattern" />
-          <button id="291" action="61" text="Button 2: choose pattern" />
-          <button id="292" action="62" text="Button 3: choose pattern" />
-          <button id="293" action="63" text="Button 4: choose pattern" />
+          <button id="290" action="90" text="Button 1: choose pattern" />
+          <button id="291" action="91" text="Button 2: choose pattern" />
+          <button id="292" action="92" text="Button 3: choose pattern" />
+          <button id="293" action="93" text="Button 4: choose pattern" />
           <button id="232" action="27" text="Pattern: Wig-wag (high beams L/R)" />
           <button id="233" action="28" text="Pattern: Side chase (indicators L/R)" />
           <button id="234" action="29" text="Pattern: Police (L/R)" />
@@ -170,7 +170,7 @@
               <property id="10" value="88" />
             </properties>
           </button>
-          <button id="266" action="50" selectAction="440" imageModel="65">
+          <button id="266" action="94" selectAction="440" imageModel="65">
             <properties>
               <property id="20" value="80" />
               <property id="21" value="92" />
@@ -180,7 +180,7 @@
               <property id="3" value="false" />
             </properties>
           </button>
-          <button id="267" action="51" selectAction="441" imageModel="65">
+          <button id="267" action="95" selectAction="441" imageModel="65">
             <properties>
               <property id="20" value="80" />
               <property id="21" value="154" />

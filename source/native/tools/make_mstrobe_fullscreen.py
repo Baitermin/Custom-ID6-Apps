@@ -72,11 +72,13 @@ TAB_X, TAB_Y0, TAB_W, TAB_H, TAB_STEP = 80, 92, 200, 54, 62
 GRID_X, GRID_Y, CELL_W, CELL_H, GAP_X, GAP_Y = 296, 92, 294, 74, 12, 16
 SMALL_Y, SMALL_H = 380, 68
 PV_TAB0, PV_GRID0, PV_BACK, PV_STOP, PV_PLACES = 0, 6, 15, 16, 17
-PV_ACTIONS = [50, 51, 52, 53, 54, 55] + list(range(40, 49)) + [56, 57]
+# Action numbers must not be model numbers too (GitHub #20, 2026-12-13: 50, 51 and 60-63 were both, and on Josh's
+# car none of them ever reached the plugin); main() checks this.
+PV_ACTIONS = [94, 95, 52, 53, 54, 55] + list(range(40, 49)) + [56, 57]
 PV_TILE_MODEL0, PV_RING_MODEL0, PV_SELECT0, PV_BUTTON0 = 250, 270, 440, 266
 MAIN_LABEL_MODEL0, PV_LABEL_MODEL0 = 300, 310           # the titles over the tiles (tile models: the backgrounds)
 MAIN_BG, GRID_BG, TAB_BG_OFF, TAB_BG_ON, SMALL_BG = 56050, 56051, 56052, 56053, 56054
-PICK_ACTIONS, PICK_BUTTON0 = [60, 61, 62, 63], 290      # OPTION > "Button N: choose pattern"
+PICK_ACTIONS, PICK_BUTTON0 = [90, 91, 92, 93], 290      # OPTION > "Button N: choose pattern"
 TITLE_MODEL, TITLE_Y = 52, 66
 GRID_IMAGE0, TAB_OFF0, BACK_IMAGE, SMALL_STOP_IMAGE = 56100, 56200, 56220, 56221   # titles
 GRID_RING, TAB_RING, SMALL_RING = 56230, 56231, 56232
@@ -335,6 +337,12 @@ def plain_xml():
               + [PV_SELECT0 + k for k in range(PV_PLACES)])
     decl = "".join(f'\n{m.group(1)}<raAction id="{a}" />' for a in sorted(set(wanted) - declared))
     t = t[:m.end()] + decl + t[m.end():]
+    for a in (50, 51, 60, 61, 62, 63):   # the old shared numbers: no button uses them now
+        if f'action="{a}"' not in t:
+            t = re.sub(rf'\n *<raAction id="{a}" />', "", t)
+    actions = {int(i) for i in re.findall(r'<raAction id="(\d+)"', t)}
+    models = {int(i) for i in re.findall(r'<\w*Model id="(\d+)"', t)}
+    assert not actions & models, f"action numbers also used by models: {sorted(actions & models)}"
     if crlf:
         t = t.replace("\n", "\r\n")
     (NATIVE / "plugin" / f"{APP}.xml").write_bytes(t.encode("utf-8"))

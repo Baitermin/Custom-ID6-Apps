@@ -817,18 +817,18 @@
       <raAction id="9046" />
       <raAction id="9047" />
       <raAction id="9048" />
-      <raAction id="9050" />
-      <raAction id="9051" />
       <raAction id="9052" />
       <raAction id="9053" />
       <raAction id="9054" />
       <raAction id="9055" />
       <raAction id="9056" />
       <raAction id="9057" />
-      <raAction id="9060" />
-      <raAction id="9061" />
-      <raAction id="9062" />
-      <raAction id="9063" />
+      <raAction id="9090" />
+      <raAction id="9091" />
+      <raAction id="9092" />
+      <raAction id="9093" />
+      <raAction id="9094" />
+      <raAction id="9095" />
       <raAction id="9420" />
       <raAction id="9421" />
       <raAction id="9422" />
@@ -1247,7 +1247,7 @@
               <property id="3" value="false" />
             </properties>
           </button>
-          <button id="9266" action="9050" selectAction="9440" imageModel="9065">
+          <button id="9266" action="9094" selectAction="9440" imageModel="9065">
             <properties>
               <property id="20" value="121" />
               <property id="21" value="92" />
@@ -1257,7 +1257,7 @@
               <property id="3" value="false" />
             </properties>
           </button>
-          <button id="9267" action="9051" selectAction="9441" imageModel="9065">
+          <button id="9267" action="9095" selectAction="9441" imageModel="9065">
             <properties>
               <property id="20" value="121" />
               <property id="21" value="154" />

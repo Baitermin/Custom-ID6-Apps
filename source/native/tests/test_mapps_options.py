@@ -132,5 +132,17 @@ class OnePageTest(unittest.TestCase):
                 self.assertEqual(self.alias[int(a.get("id"))], (act, k), text)
 
 
+class ActionNumbersTest(unittest.TestCase):
+    """GitHub #20 (Josh, 2026-12-13): MStrobe's actions 50, 51 and 60-63 were also model numbers, and on his car none
+    of them ever reached the plugin ("Button N: choose pattern" did nothing). No action number may be a model's too."""
+
+    def test_no_action_number_is_also_a_model_number(self):
+        for name in ("MStrobe.xml", "MApps.xml"):
+            text = (NATIVE / "plugin" / name).read_text(encoding="utf-8")
+            actions = {int(i) for i in re.findall(r'<raAction id="(\d+)"', text)}
+            models = {int(i) for i in re.findall(r'<\w*Model id="(\d+)"', text)}
+            self.assertEqual(sorted(actions & models), [], name)
+
+
 if __name__ == "__main__":
     unittest.main()
