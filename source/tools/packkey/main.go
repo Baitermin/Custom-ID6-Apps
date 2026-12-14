@@ -84,7 +84,8 @@ func readKey(keyFile string) (ed25519.PrivateKey, error) {
 }
 
 // makePack zips root's payload/ and third-party/ (paths relative to root, forward slashes), lists every file's
-// SHA-256 and signs the list.
+// SHA-256 and root's apps.json (the app list, source/applist.go) and signs the list. It refuses an app list that
+// names a file payload/ does not have.
 func makePack(root, tag string, priv ed25519.PrivateKey, outDir string) error {
 	var names []string
 	for _, top := range []string{"payload", "third-party"} {
@@ -101,6 +102,10 @@ func makePack(root, tag string, priv ed25519.PrivateKey, outDir string) error {
 		}
 	}
 	sort.Strings(names)
+	appList, err := checkedAppList(root, names)
+	if err != nil {
+		return err
+	}
 	files := map[string]string{}
 	var zbuf bytes.Buffer
 	zw := zip.NewWriter(&zbuf)
@@ -124,7 +129,7 @@ func makePack(root, tag string, priv ed25519.PrivateKey, outDir string) error {
 	}
 	zh := sha256.Sum256(zbuf.Bytes())
 	js, err := json.MarshalIndent(map[string]any{"format": 1, "version": tag, "zip_sha256": hex.EncodeToString(zh[:]),
-		"zip_size": zbuf.Len(), "files": files}, "", " ")
+		"zip_size": zbuf.Len(), "files": files, "apps": appList}, "", " ")
 	if err != nil {
 		return err
 	}
@@ -138,4 +143,33 @@ func makePack(root, tag string, priv ed25519.PrivateKey, outDir string) error {
 		}
 	}
 	return nil
+}
+
+// checkedAppList is root's apps.json, as is, once every app's files are among names. (The installer checks each
+// entry again; this only stops a release from listing an app it does not carry.)
+func checkedAppList(root string, names []string) (json.RawMessage, error) {
+	data, err := os.ReadFile(filepath.Join(root, "apps.json"))
+	if err != nil {
+		return nil, err
+	}
+	var entries []struct {
+		Name, Worker string
+		Extras       []string
+	}
+	if err := json.Unmarshal(data, &entries); err != nil {
+		return nil, fmt.Errorf("apps.json: %w", err)
+	}
+	have := map[string]bool{}
+	for _, n := range names {
+		have[n] = true
+	}
+	for _, e := range entries {
+		for _, f := range append([]string{e.Name + ".manifest", e.Name + ".xml", e.Name + "_ALL_Images.zip",
+			e.Name + "_ALL_Texts.zip", "lib" + e.Name + ".so", e.Worker}, e.Extras...) {
+			if !have["payload/"+e.Name+"/"+f] {
+				return nil, fmt.Errorf("apps.json lists %s but payload/%s/%s is missing", e.Name, e.Name, f)
+			}
+		}
+	}
+	return json.RawMessage(data), nil
 }

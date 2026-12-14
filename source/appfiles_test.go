@@ -30,6 +30,8 @@ type testPack struct {
 	version string
 	format  int
 	zipHash string // overrides the real zip hash
+	zipSize int64  // overrides the real zip size
+	apps    []appEntry // the app list (defaults to the built-in one)
 	badSig  bool
 }
 
@@ -81,6 +83,13 @@ func serve(t *testing.T, key ed25519.PrivateKey, p testPack) (string, *map[strin
 	}
 	if p.zipHash != "" {
 		info.ZipSHA256 = p.zipHash
+	}
+	if p.zipSize != 0 {
+		info.ZipSize = p.zipSize
+	}
+	info.Apps = p.apps
+	if info.Apps == nil {
+		info.Apps = builtInEntries
 	}
 	for name, data := range listed {
 		info.Files[name] = sum(data)
@@ -175,6 +184,9 @@ func TestABadPackIsRefusedAndTheCurrentFilesStay(t *testing.T) {
 		{"wrong file hash", testPack{files: wrongFile, listed: wrongListed, version: "v1.9.2"}, errPackDamaged},
 		{"a file this installer needs is missing", testPack{files: missing, version: "v1.9.2"}, errPackDoesNotFit},
 		{"bad version name", testPack{files: good, version: "../v1"}, errPackDamaged},
+		{"signed size above the limit", testPack{files: good, version: "v1.9.2", zipSize: packMaxZip + 1}, errPackDamaged},
+		{"zip longer than its signed size", testPack{files: good, version: "v1.9.2", zipSize: 100}, errPackDamaged},
+		{"no app this installer can use", testPack{files: good, version: "v1.9.2", apps: []appEntry{}}, errPackDoesNotFit},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -338,7 +350,7 @@ func TestEveryLanguageHasTheAppDownloadLines(t *testing.T) {
 		"appsNewerInstaller": nil, "appsCurrent": {"{version}"}, "appsOff": nil, "appsCheckFailed": {"{reason}"},
 		"appsDownloading": {"{pct}"}, "appsFailed": {"{reason}"}, "appsDone": {"{version}"},
 		"appsErr_offline": nil, "appsErr_signature": nil, "appsErr_damaged": nil, "appsErr_newerinstaller": nil,
-		"appsErr_off": nil, "appsErr_nofit": nil, "appsChoose": nil, "appsUse": nil,
+		"appsErr_off": nil, "appsErr_nofit": nil, "appsChoose": nil, "appsUse": nil, "appsNeedsNewerApp": nil,
 		"appsBuiltIn": {"{version}"}, "appsPickHint": {"{using}"},
 	}
 	files, _ := filepath.Glob("web/i18n/*.json")
@@ -433,5 +445,36 @@ func TestTheVersionListHasOnlyReleasesWithAppFiles(t *testing.T) {
 	got, err := listAppVersions(client(), srv.URL)
 	if err != nil || strings.Join(got, ",") != "v1.10.0,v1.9.2" {
 		t.Fatalf("versions = %v, %v", got, err)
+	}
+}
+
+// A newer release's list adds an app; going back to an older release takes it off the list again.
+func TestAPackCanAddAnAppAndGoingBackRemovesIt(t *testing.T) {
+	key := usePackKey(t)
+	dir := t.TempDir()
+	has := func(list []plugin, name string) bool {
+		for _, a := range list {
+			if a.name == name {
+				return true
+			}
+		}
+		return false
+	}
+	mnew := appEntry{Name: "MNew", Worker: "mnew-qnx", Slot: "230", Display: map[string]string{"en": "MNew"}}
+	files := fullPackFiles("new")
+	for _, f := range requiredAppFiles(mnew.plugin()) {
+		files[f] = []byte("new")
+	}
+	newer, _ := serve(t, key, testPack{files: files, version: "v1.9.3", apps: append(append([]appEntry{}, builtInEntries...), mnew)})
+	fsys, _, code := downloadApps(client(), newer, "", dir, "v1.9.2", nil)
+	if code != "" || !has(packAppList(fsys), "MNew") || !has(packAppList(fsys), "MBoost") {
+		t.Fatalf("newer pack: %q, %v", code, packAppList(fsys))
+	}
+	older, _ := serve(t, key, testPack{files: fullPackFiles("old"), version: "v1.9.1"})
+	if fsys, _, code = downloadApps(client(), older, "v1.9.1", dir, "v1.9.2", nil); code != "" || has(packAppList(fsys), "MNew") {
+		t.Fatalf("older pack: %q still lists MNew", code)
+	}
+	if list := packAppList(embeddedPayload); len(list) != len(builtInApps) {
+		t.Fatalf("built-in apps: %d", len(list))
 	}
 }

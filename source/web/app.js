@@ -200,6 +200,12 @@ function onAppsDone(r) {
   }
   el("apps-bar").hidden = true;
   setStatus(t("appsDone", { version: r.Version }));
+  // Another version can have other apps: show its list at once.
+  window.goBootstrap().then((data) => {
+    appList = data.Apps || [];
+    renderAppLists();
+    updateButtonStates();
+  });
 }
 
 // ---------------- apps / diagnostics lists ----------------
@@ -248,6 +254,14 @@ function renderAppLists() {
       const checked = hasPrevious ? !!previous[app.Name] : false;
       label.innerHTML = `<input type="checkbox" data-app="${app.Name}"${checked ? " checked" : ""}><span></span>`;
       label.querySelector("span").textContent = app.Display;
+      // An app from a newer release that needs code this installer lacks (applist.go "needs"): shown, not tickable.
+      if (prefix === "install" && app.Needs) {
+        const box = label.querySelector("input");
+        box.checked = false;
+        box.disabled = true;
+        label.classList.add("needs-newer");
+        label.querySelector("span").textContent = app.Display + " - " + t("appsNeedsNewerApp");
+      }
       label.querySelector("input").onchange = prefix === "install" ? onInstallTick : updateButtonStates;
       container.appendChild(label);
       if (prefix === "install" && app.Name === "MApps") {

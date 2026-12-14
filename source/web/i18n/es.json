@@ -115,5 +115,6 @@
   "appsUse": "Usar esta versión",
   "appsBuiltIn": "{version} (incluida en este instalador)",
   "appsPickHint": "Elige la versión de las apps a instalar. Tienes {using}. Una versión anterior se mantiene hasta que vuelvas a elegir.",
+  "appsNeedsNewerApp": "necesita un instalador más reciente (descárguelo de la página de versiones de GitHub)",
   "appsErr_nofit": "esta versión no funciona con este instalador."
 }

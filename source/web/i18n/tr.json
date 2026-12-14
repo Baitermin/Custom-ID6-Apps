@@ -115,5 +115,6 @@
   "appsUse": "Bu sürümü kullan",
   "appsBuiltIn": "{version} (bu yükleyicide yerleşik)",
   "appsPickHint": "Yüklenecek uygulama sürümünü seçin. Sizdeki: {using}. Daha eski bir sürüm, yeniden seçene kadar kalır.",
+  "appsNeedsNewerApp": "daha yeni bir yükleyici gerekiyor (GitHub sürümler sayfasından indirin)",
   "appsErr_nofit": "bu sürüm bu yükleyiciyle çalışmıyor."
 }

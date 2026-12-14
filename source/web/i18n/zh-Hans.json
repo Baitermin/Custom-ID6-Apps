@@ -115,5 +115,6 @@
   "appsUse": "使用此版本",
   "appsBuiltIn": "{version}（此安装程序自带）",
   "appsPickHint": "选择要安装的应用版本。当前为 {using}。较旧的版本会一直保留，直到你再次选择。",
+  "appsNeedsNewerApp": "需要更新的安装程序（请从 GitHub 发布页面下载）",
   "appsErr_nofit": "此版本不适用于此安装程序。"
 }
