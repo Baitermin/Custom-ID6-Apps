@@ -68,27 +68,32 @@ type appPack struct {
 	ZipSHA256 string            `json:"zip_sha256"`
 	ZipSize   int64             `json:"zip_size"`
 	Files     map[string]string `json:"files"`
+	Apps      []appEntry        `json:"apps"` // that release's apps.json (applist.go)
 }
 
 var packVersionName = regexp.MustCompile(`^v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$`)
 
-// expectedPackFiles is every file this installer reads from the app files: each app's seven files and extras,
-// MStrobe's other car pictures, MHDLive's V2 look and the file helper. A pack without one of them is for a
-// different installer.
+// expectedPackFiles is every file the built-in apps read from the app files, and the file helper.
 func expectedPackFiles() []string {
 	var files []string
-	for _, a := range apps {
-		for _, f := range append([]string{a.name + ".manifest", a.name + ".xml", a.name + "_ALL_Images.zip",
-			a.name + "_ALL_Texts.zip", "lib" + a.name + ".so", a.worker}, a.extras...) {
-			files = append(files, "payload/"+a.name+"/"+f)
-		}
+	for _, a := range builtInApps {
+		files = append(files, requiredAppFiles(a)...)
 	}
-	for _, car := range mstrobeCars[1:] {
-		for _, f := range []string{"MStrobe_ALL_Images.zip", "MStrobe_screen.pak", "MApps_MStrobe_screen.pak"} {
-			files = append(files, mstrobeCarsDir+"/"+car+"/"+f)
-		}
+	return append(files, "payload/tools/"+fileOpsName)
+}
+
+// packAppList is the app list that goes with app files: a pack's own (checked again, entry by entry), or the
+// built-in list for the built-in apps.
+func packAppList(fsys fs.FS) []plugin {
+	data, err := fs.ReadFile(fsys, packJSONName)
+	if err != nil {
+		return builtInApps
 	}
-	return append(files, mhdliveV2Dir+"/MHDLive.xml", mhdliveV2Dir+"/MHDLive_screen.pak", "payload/tools/"+fileOpsName)
+	var info appPack
+	if json.Unmarshal(data, &info) != nil {
+		return nil
+	}
+	return checkAppList(info.Apps, info.Files)
 }
 
 func get(c *http.Client, url string, limit int64) ([]byte, error) {
@@ -123,7 +128,7 @@ func verifyPackInfo(js, sig []byte) (appPack, error) {
 	if info.Format != packFormat {
 		return info, errPackNeedsNewerInstaller
 	}
-	if !packVersionName.MatchString(info.Version) {
+	if !packVersionName.MatchString(info.Version) || info.ZipSize <= 0 || info.ZipSize > packMaxZip {
 		return info, errPackDamaged
 	}
 	for name := range info.Files {
@@ -131,10 +136,9 @@ func verifyPackInfo(js, sig []byte) (appPack, error) {
 			return info, errPackDamaged
 		}
 	}
-	for _, f := range expectedPackFiles() {
-		if _, ok := info.Files[f]; !ok {
-			return info, errPackDoesNotFit
-		}
+	// The pack must have the file helper and at least one app this installer can use.
+	if _, ok := info.Files["payload/tools/"+fileOpsName]; !ok || len(checkAppList(info.Apps, info.Files)) == 0 {
+		return info, errPackDoesNotFit
 	}
 	return info, nil
 }
@@ -179,7 +183,8 @@ func storePack(c *http.Client, base string, info appPack, js, sig []byte, dir st
 	}
 	var zbuf bytes.Buffer
 	h := sha256.New()
-	reader := io.TeeReader(io.LimitReader(resp.Body, packMaxZip+1), h)
+	// Read no more than the signed size (and one byte to notice a longer file), so a swapped zip can't fill memory.
+	reader := io.TeeReader(io.LimitReader(resp.Body, info.ZipSize+1), h)
 	buf := make([]byte, 256*1024)
 	for {
 		n, rerr := reader.Read(buf)
@@ -194,7 +199,7 @@ func storePack(c *http.Client, base string, info appPack, js, sig []byte, dir st
 			return "", rerr
 		}
 	}
-	if zbuf.Len() > packMaxZip || hex.EncodeToString(h.Sum(nil)) != info.ZipSHA256 {
+	if int64(zbuf.Len()) != info.ZipSize || hex.EncodeToString(h.Sum(nil)) != info.ZipSHA256 {
 		return "", errPackDamaged
 	}
 	zr, err := zip.NewReader(bytes.NewReader(zbuf.Bytes()), int64(zbuf.Len()))
@@ -322,7 +327,7 @@ func sum256(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(
 // picked it with this installer (going back to an older version), else the built-in ones. A beta or unstamped
 // installer always uses its own.
 func pickApps(builtIn fs.FS, installer, dir string) (fs.FS, string) {
-	if !builtInApps { // Android: the downloaded apps, whatever their version, or none yet ("")
+	if !carriesApps { // Android: the downloaded apps, whatever their version, or none yet ("")
 		if fsys, v, err := loadStoredPack(dir); err == nil && downloadsAllowed(installer) {
 			return fsys, v
 		}
@@ -374,8 +379,8 @@ func listAppVersions(c *http.Client, api string) ([]string, error) {
 	return tags, nil
 }
 
-// builtInApps is false in the Android app, which carries no apps and installs only downloaded ones.
-var builtInApps = true
+// carriesApps is false in the Android app, which carries no apps and installs only downloaded ones.
+var carriesApps = true
 
 func downloadsAllowed(installer string) bool {
 	return packPublicKey != "" && packVersionName.MatchString(installer) && !strings.Contains(installer, "-")
@@ -458,7 +463,7 @@ type appsStatus struct {
 
 func checkApps(c *http.Client, base, using string) appsStatus {
 	s := appsStatus{Using: using}
-	if !downloadsAllowed(using) && !(using == "" && !builtInApps && downloadsAllowed(installerVersion)) {
+	if !downloadsAllowed(using) && !(using == "" && !carriesApps && downloadsAllowed(installerVersion)) {
 		s.State = "off"
 		return s
 	}

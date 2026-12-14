@@ -117,5 +117,6 @@
   "appsPickHint": "选择要安装的应用版本。当前为 {using}。较旧的版本会一直保留，直到你再次选择。",
   "appsErr_nofit": "此版本不适用于此安装程序。",
   "appsNone": "安装前请先获取应用：{latest}（{size} MB）。请使用 Wi-Fi 或移动数据。",
-  "errNoApps": "请先获取应用（文件 > 检查应用更新）。"
+  "errNoApps": "请先获取应用（文件 > 检查应用更新）。",
+  "appsNeedsNewerApp": "需要更新的安装程序（请从 GitHub 发布页面下载）"
 }

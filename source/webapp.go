@@ -78,6 +78,7 @@ type diagSectionInfo struct {
 
 type appInfo struct {
 	Name, Display string
+	Needs         string // the installer version this app needs, when newer than this one (greyed out)
 }
 
 type bootstrapData struct {
@@ -113,10 +114,14 @@ func (a *app) bootstrap() (bootstrapData, error) {
 	for _, s := range diagSections {
 		data.DiagSections = append(data.DiagSections, diagSectionInfo{Key: s.key, Label: s.label})
 	}
-	for _, p := range apps {
-		data.Apps = append(data.Apps, appInfo{Name: p.name, Display: displayName(p.name)})
-	}
 	a.apps.mu.Lock()
+	for _, p := range apps {
+		info := appInfo{Name: p.name, Display: appLabel(p, data.Language)}
+		if p.needsNewerInstaller() {
+			info.Needs = p.needs
+		}
+		data.Apps = append(data.Apps, info)
+	}
 	data.AppsVersion = a.apps.version
 	a.apps.mu.Unlock()
 	return data, nil
@@ -255,7 +260,7 @@ func (a *app) connect(in actionInput) (string, error) {
 
 func (a *app) doAction(action string, in actionInput) (string, error) {
 	logActionStart(action, in)
-	if action == "install" && !builtInApps && !a.hasApps() {
+	if action == "install" && !carriesApps && !a.hasApps() {
 		return "err_no_apps", nil
 	}
 	vin, errCode := buildVehicleInput(in)

@@ -50,7 +50,11 @@ func TestNewKeyIsWrittenOnceAndPrintsThePublicKey(t *testing.T) {
 // pack writes the three release files: the zip of payload/ and third-party/, the list and its signature.
 func TestPackWritesASignedListOfEveryFile(t *testing.T) {
 	root, out := t.TempDir(), t.TempDir()
-	write(t, root, "payload/MBoost/MBoost.xml", "xml")
+	write(t, root, "apps.json", testAppList)
+	for _, f := range []string{"MBoost.manifest", "MBoost.xml", "MBoost_ALL_Images.zip", "MBoost_ALL_Texts.zip",
+		"libMBoost.so", "mboost-qnx", "MBoost_screen.pak"} {
+		write(t, root, "payload/MBoost/"+f, "xml")
+	}
 	write(t, root, "payload/tools/appinstaller-fileops", "ops")
 	write(t, root, "third-party/Go-LICENSE", "licence")
 	write(t, root, "source.go", "not packed")
@@ -74,6 +78,7 @@ func TestPackWritesASignedListOfEveryFile(t *testing.T) {
 		ZipSHA256 string            `json:"zip_sha256"`
 		ZipSize   int64             `json:"zip_size"`
 		Files     map[string]string `json:"files"`
+		Apps      []map[string]any  `json:"apps"`
 	}
 	if err := json.Unmarshal(js, &info); err != nil {
 		t.Fatal(err)
@@ -82,8 +87,14 @@ func TestPackWritesASignedListOfEveryFile(t *testing.T) {
 	if info.Format != 1 || info.Version != "v1.9.1" || info.ZipSHA256 != hex.EncodeToString(h[:]) || info.ZipSize != int64(len(z)) {
 		t.Fatalf("list = %+v", info)
 	}
-	want := map[string]string{"payload/MBoost/MBoost.xml": "xml", "payload/tools/appinstaller-fileops": "ops",
-		"third-party/Go-LICENSE": "licence"}
+	if len(info.Apps) != 1 || info.Apps[0]["name"] != "MBoost" || info.Apps[0]["slot"] != "224" {
+		t.Fatalf("apps = %v", info.Apps)
+	}
+	want := map[string]string{"payload/tools/appinstaller-fileops": "ops", "third-party/Go-LICENSE": "licence"}
+	for _, f := range []string{"MBoost.manifest", "MBoost.xml", "MBoost_ALL_Images.zip", "MBoost_ALL_Texts.zip",
+		"libMBoost.so", "mboost-qnx", "MBoost_screen.pak"} {
+		want["payload/MBoost/"+f] = "xml"
+	}
 	if len(info.Files) != len(want) {
 		t.Fatalf("files = %v", info.Files)
 	}
@@ -99,5 +110,25 @@ func TestPackWritesASignedListOfEveryFile(t *testing.T) {
 		if string(data) != want[f.Name] || info.Files[f.Name] != hex.EncodeToString(fh[:]) {
 			t.Errorf("%s: %q, listed %s", f.Name, data, info.Files[f.Name])
 		}
+	}
+}
+
+const testAppList = `[{"name": "MBoost", "worker": "mboost-qnx", "slot": "224", "extras": ["MBoost_screen.pak"],
+ "display": {"en": "MBoost"}}]`
+
+// pack refuses a release whose app list names a file that is not in payload/, so no pack lists an app it lacks.
+func TestPackRefusesAnAppWhoseFilesAreMissing(t *testing.T) {
+	root, out := t.TempDir(), t.TempDir()
+	write(t, root, "apps.json", testAppList)
+	write(t, root, "payload/MBoost/MBoost.xml", "xml")
+	write(t, root, "payload/tools/appinstaller-fileops", "ops")
+	write(t, root, "third-party/Go-LICENSE", "licence")
+	priv := ed25519.NewKeyFromSeed(make([]byte, ed25519.SeedSize))
+	err := makePack(root, "v1.9.1", priv, out)
+	if err == nil || !strings.Contains(err.Error(), "payload/MBoost/MBoost.manifest is missing") {
+		t.Fatalf("err = %v", err)
+	}
+	if _, statErr := os.Stat(filepath.Join(out, "ID6-App-Files.json")); statErr == nil {
+		t.Fatal("a pack was written")
 	}
 }

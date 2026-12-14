@@ -31,7 +31,7 @@ import (
 // The Android app carries no apps; it installs the ones it downloads (appfiles.go).
 var embeddedPayload embed.FS
 
-func init() { builtInApps, phoneDiagnosticsInDownloads = false, true }
+func init() { carriesApps, phoneDiagnosticsInDownloads = false, true }
 
 var (
 	androidHost = newQueueHost()

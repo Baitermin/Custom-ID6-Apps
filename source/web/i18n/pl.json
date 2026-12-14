@@ -117,5 +117,6 @@
   "appsPickHint": "Wybierz wersję aplikacji do instalacji. Masz {using}. Starsza wersja zostaje, dopóki nie wybierzesz ponownie.",
   "appsErr_nofit": "ta wersja nie działa z tym instalatorem.",
   "appsNone": "Pobierz aplikacje przed instalacją: {latest} ({size} MB). Użyj Wi-Fi lub danych komórkowych.",
-  "errNoApps": "Najpierw pobierz aplikacje (Plik > Sprawdź aktualizacje aplikacji)."
+  "errNoApps": "Najpierw pobierz aplikacje (Plik > Sprawdź aktualizacje aplikacji).",
+  "appsNeedsNewerApp": "wymaga nowszego instalatora (pobierz go ze strony wydań na GitHubie)"
 }

@@ -117,5 +117,6 @@
   "appsPickHint": "Kies de app-versie om te installeren. Je hebt {using}. Een oudere versie blijft tot je opnieuw kiest.",
   "appsErr_nofit": "deze versie werkt niet met deze installer.",
   "appsNone": "Haal eerst de apps op: {latest} ({size} MB). Gebruik wifi of mobiele data.",
-  "errNoApps": "Haal eerst de apps op (Bestand > Zoeken naar app-updates)."
+  "errNoApps": "Haal eerst de apps op (Bestand > Zoeken naar app-updates).",
+  "appsNeedsNewerApp": "vereist een nieuwere installer (download die van de GitHub-releasepagina)"
 }

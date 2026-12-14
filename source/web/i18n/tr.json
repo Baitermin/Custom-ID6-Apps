@@ -117,5 +117,6 @@
   "appsPickHint": "Yüklenecek uygulama sürümünü seçin. Sizdeki: {using}. Daha eski bir sürüm, yeniden seçene kadar kalır.",
   "appsErr_nofit": "bu sürüm bu yükleyiciyle çalışmıyor.",
   "appsNone": "Yüklemeden önce uygulamaları indirin: {latest} ({size} MB). Wi-Fi veya mobil veri kullanın.",
-  "errNoApps": "Önce uygulamaları indirin (Dosya > Uygulama güncellemelerini denetle)."
+  "errNoApps": "Önce uygulamaları indirin (Dosya > Uygulama güncellemelerini denetle).",
+  "appsNeedsNewerApp": "daha yeni bir yükleyici gerekiyor (GitHub sürümler sayfasından indirin)"
 }

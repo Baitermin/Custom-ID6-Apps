@@ -11,9 +11,9 @@ import (
 // noBuiltInApps makes this test run as the Android app does: no apps inside the installer.
 func noBuiltInApps(t *testing.T, installer string) {
 	t.Helper()
-	oldB, oldV := builtInApps, installerVersion
-	builtInApps, installerVersion = false, installer
-	t.Cleanup(func() { builtInApps, installerVersion = oldB, oldV })
+	oldB, oldV := carriesApps, installerVersion
+	carriesApps, installerVersion = false, installer
+	t.Cleanup(func() { carriesApps, installerVersion = oldB, oldV })
 }
 
 func TestWithoutBuiltInAppsAnyStoredPackIsUsed(t *testing.T) {

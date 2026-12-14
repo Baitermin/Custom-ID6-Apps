@@ -307,3 +307,4 @@ input[readonly] { color: var(--text-muted); }
   /* Two columns for the short lists, so it also fits at 125% Windows scaling (about 1536 x 800). */
   .radio-list, #install-apps, #uninstall-apps { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
 }
+.check.needs-newer { opacity: 0.55; }

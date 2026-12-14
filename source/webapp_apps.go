@@ -33,12 +33,13 @@ func packDir() string {
 func (a *app) useStartupApps() {
 	fsys, v := pickApps(embeddedPayload, installerVersion, packDir())
 	bundled = fsys
+	setAppList(packAppList(fsys))
 	a.apps.version, a.apps.downloaded = v, v != "" && v != installerVersion
 }
 
 // builtInVersion is the version of the apps inside this installer: none ("") in the Android app.
 func builtInVersion() string {
-	if !builtInApps {
+	if !carriesApps {
 		return ""
 	}
 	return installerVersion
@@ -60,6 +61,7 @@ func (a *app) recheckApps() {
 	}
 	if _, _, err := loadStoredPack(packDir()); err != nil {
 		bundled = embeddedPayload
+		setAppList(builtInApps)
 		a.apps.version, a.apps.downloaded = builtInVersion(), false
 		a.emit("progress", map[string]string{"Text": "The downloaded apps failed their check; installing the built-in apps."})
 	}
@@ -104,13 +106,14 @@ func (a *app) useAppVersion(version string) (string, error) {
 		return "err_bad_version", nil
 	}
 	started := a.withCar(func() {
-		if builtInApps && (version == "" || version == installerVersion) {
+		if carriesApps && (version == "" || version == installerVersion) {
 			code := ""
 			if err := useBuiltInApps(packDir()); err != nil {
 				code = "damaged"
 			} else {
 				a.apps.mu.Lock()
 				bundled = embeddedPayload
+				setAppList(builtInApps)
 				a.apps.version, a.apps.downloaded = installerVersion, false
 				a.apps.mu.Unlock()
 			}
@@ -135,6 +138,7 @@ func (a *app) useAppVersion(version string) (string, error) {
 		if code == "" {
 			a.apps.mu.Lock()
 			bundled = fsys
+			setAppList(packAppList(fsys))
 			a.apps.version, a.apps.downloaded = v, true
 			a.apps.mu.Unlock()
 		}
