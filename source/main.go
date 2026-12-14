@@ -75,20 +75,11 @@ func main() {
 	w.SetSize(480, 600, webview2.HintMin)
 
 	a := &app{w: webviewHost{w}}
-	bind := func(name string, f interface{}) {
+	for name, f := range bindings(a) {
 		if err := w.Bind(name, f); err != nil {
 			fmt.Fprintln(os.Stderr, "bind", name, err)
 		}
 	}
-	bind("goBootstrap", a.bootstrap)
-	bind("goSetTheme", a.setTheme)
-	bind("goSetLanguage", a.setLanguage)
-	bind("goClearRemembered", a.clearRemembered)
-	bind("goFindCar", a.findCar)
-	bind("goConnect", a.connect)
-	bind("goDoAction", a.doAction)
-	bind("goPullDiagnostics", a.pullDiagnostics)
-	bind("goQuit", a.quit)
 
 	w.Navigate(url + "/index.html")
 	w.Run()

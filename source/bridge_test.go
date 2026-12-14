@@ -1,0 +1,99 @@
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"net"
+	"os"
+	"regexp"
+	"sort"
+	"strings"
+	"testing"
+)
+
+func decodeCall(t *testing.T, out string) map[string]json.RawMessage {
+	t.Helper()
+	var m map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(out), &m); err != nil {
+		t.Fatalf("not a JSON object: %q (%v)", out, err)
+	}
+	return m
+}
+
+func TestCallBindingPassesArgumentsAndResult(t *testing.T) {
+	m := map[string]interface{}{"goAdd": func(a, b int) (int, error) { return a + b, nil }}
+	if got := callBinding(m, "goAdd", "[2,3]"); got != `{"result":5}` {
+		t.Fatalf("got %s", got)
+	}
+}
+
+func TestCallBindingReportsAnError(t *testing.T) {
+	m := map[string]interface{}{"goNo": func() (bool, error) { return false, errors.New("no") }}
+	if got := callBinding(m, "goNo", "[]"); got != `{"error":"no"}` {
+		t.Fatalf("got %s", got)
+	}
+}
+
+func TestCallBindingRefusesBadCalls(t *testing.T) {
+	m := map[string]interface{}{"goAdd": func(a, b int) (int, error) { return a + b, nil }}
+	for _, c := range [][2]string{{"goMissing", "[]"}, {"goAdd", "[1]"}, {"goAdd", "not json"}, {"goAdd", `["x",2]`}} {
+		if _, ok := decodeCall(t, callBinding(m, c[0], c[1]))["error"]; !ok {
+			t.Fatalf("%s(%s) gave no error", c[0], c[1])
+		}
+	}
+}
+
+func TestBindingsHasTheNinePageFunctions(t *testing.T) {
+	page, err := os.ReadFile("web/app.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]bool{}
+	for _, name := range regexp.MustCompile(`window\.(go[A-Za-z]+)`).FindAllStringSubmatch(string(page), -1) {
+		want[name[1]] = true
+	}
+	var w, got []string
+	for k := range want {
+		w = append(w, k)
+	}
+	for k := range bindings(&app{w: newQueueHost()}) {
+		got = append(got, k)
+	}
+	sort.Strings(w)
+	sort.Strings(got)
+	if len(w) != 9 || strings.Join(w, ",") != strings.Join(got, ",") {
+		t.Fatalf("page uses %v, bindings have %v", w, got)
+	}
+}
+
+func TestDiscoverUsesLocalAddrs(t *testing.T) {
+	old := localAddrs
+	defer func() { localAddrs = old }()
+	localAddrs = func() ([]net.Addr, error) {
+		_, n, _ := net.ParseCIDR("192.168.1.5/24")
+		n.IP = net.ParseIP("192.168.1.5")
+		return []net.Addr{n}, nil
+	}
+	if _, err := discover(); err == nil || err.Error() != "no 169.254.x.x network adapter found; check the ENET cable" {
+		t.Fatalf("got %v", err)
+	}
+}
+
+func TestSealWithKeyRoundTripsAndRejectsAWrongKey(t *testing.T) {
+	key, other := bytes.Repeat([]byte{7}, 32), bytes.Repeat([]byte{8}, 32)
+	a, err := sealWithKey(key, []byte("hunter2-secret"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := sealWithKey(key, []byte("hunter2-secret"))
+	if bytes.Equal(a, b) {
+		t.Fatal("same text sealed twice gave the same bytes")
+	}
+	if plain, err := openWithKey(key, a); err != nil || string(plain) != "hunter2-secret" {
+		t.Fatalf("open = %q, %v", plain, err)
+	}
+	if _, err := openWithKey(other, a); err == nil {
+		t.Fatal("a wrong key opened it")
+	}
+}

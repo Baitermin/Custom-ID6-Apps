@@ -1,3 +1,5 @@
+//go:build windows
+
 package main
 
 import (
@@ -9,6 +11,8 @@ import (
 // to store the root SSH password tied to the current Windows user account
 // rather than in plain text. Pure syscall, no cgo, consistent with the rest
 // of this app's toolchain.
+
+func init() { protectPassword, unprotectPassword = dpapiProtect, dpapiUnprotect }
 
 var (
 	crypt32           = syscall.NewLazyDLL("crypt32.dll")

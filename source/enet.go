@@ -35,8 +35,11 @@ func usableIP(text string) (netip.Addr, error) {
 	return ip, nil
 }
 
+// localAddrs lists this machine's addresses; the Android app sets it, as Android refuses the interface list to apps.
+var localAddrs = net.InterfaceAddrs
+
 func discover() ([]endpoint, error) {
-	addrs, err := net.InterfaceAddrs()
+	addrs, err := localAddrs()
 	if err != nil {
 		return nil, err
 	}
