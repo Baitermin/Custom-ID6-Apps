@@ -22,6 +22,7 @@ const LANGUAGES = [
 // Error/result codes the Go side returns directly (not through an SSH
 // round-trip), so they can be localized exactly instead of as raw English.
 const ERROR_CODES = {
+  err_no_apps: "errNoApps",
   err_need_ips: "errNeedIps",
   err_need_custom_size: "errNeedCustomSize",
   err_need_diag_choice: "errNeedDiagChoice",
@@ -128,6 +129,79 @@ function wireMenus() {
     };
   });
   el("action-quit").onclick = () => window.goQuit();
+  el("action-apps-check").onclick = () => { closeMenus(); window.goCheckApps(true); };
+  el("action-apps-download").onclick = () => useAppVersion(state.latestApps);
+  el("action-apps-choose").onclick = () => { closeMenus(); window.goAppVersions(); };
+  el("action-apps-use").onclick = () => useAppVersion(el("apps-version-list").value);
+}
+
+// ---------------- app downloads (newer app files from the latest GitHub release) ----------------
+
+function showAppsBar(text, mode) {
+  el("apps-bar-text").textContent = text;
+  el("action-apps-download").hidden = mode !== "download";
+  el("apps-version-list").hidden = el("action-apps-use").hidden = mode !== "choose";
+  el("apps-bar").hidden = false;
+}
+
+function onAppsCheck(s) {
+  const bar = el("apps-bar");
+  state.latestApps = s.Latest;
+  if (s.State === "available") {
+    // The Android app has no apps until the first download.
+    showAppsBar(t(s.Using ? "appsAvailable" : "appsNone", { latest: s.Latest, size: s.SizeMB, using: s.Using }), "download");
+    return;
+  }
+  if (s.State === "newerinstaller") {
+    showAppsBar(t("appsNewerInstaller"), "");
+    return;
+  }
+  bar.hidden = true;
+  if (!s.Manual) return; // the quiet check on start says nothing unless there is something to get
+  if (s.State === "current") setStatus(t("appsCurrent", { version: s.Using }));
+  else if (s.State === "off") setStatus(t("appsOff"));
+  else setStatus(t("appsCheckFailed", { reason: t("appsErr_" + s.Error) }));
+}
+
+// "Choose app version": every release with app files plus the apps built into this installer; picking an
+// older one is how users go back when a new version doesn't work for them.
+function onAppsVersions(r) {
+  state.builtInApps = r.BuiltIn;
+  if (!r.Allowed) { setStatus(t("appsOff")); return; }
+  if (r.Error) { setStatus(t("appsCheckFailed", { reason: t("appsErr_" + r.Error) })); return; }
+  const list = el("apps-version-list");
+  list.innerHTML = "";
+  const versions = (r.Versions || []).slice();
+  if (r.BuiltIn && !versions.includes(r.BuiltIn)) versions.push(r.BuiltIn); // none in the Android app
+  for (const v of versions) {
+    const o = document.createElement("option");
+    o.value = v;
+    o.textContent = v === r.BuiltIn ? t("appsBuiltIn", { version: v }) : v;
+    o.selected = v === r.Using;
+    list.appendChild(o);
+  }
+  showAppsBar(t("appsPickHint", { using: r.Using }), "choose");
+}
+
+function useAppVersion(version) {
+  setBusy(true);
+  if (version !== state.builtInApps) setStatus(t("appsDownloading", { pct: 0 }));
+  window.goUseAppVersion(version).then((code) => {
+    if (code) {
+      setBusy(false);
+      setStatus(t(ERROR_CODES[code] || code));
+    }
+  });
+}
+
+function onAppsDone(r) {
+  setBusy(false);
+  if (r.Error) {
+    setStatus(t("appsFailed", { reason: t("appsErr_" + r.Error) }));
+    return;
+  }
+  el("apps-bar").hidden = true;
+  setStatus(t("appsDone", { version: r.Version }));
 }
 
 // ---------------- apps / diagnostics lists ----------------
@@ -662,6 +736,18 @@ window.__ipcEvent = function (kind, payload) {
     case "progress":
       setStatus(payload.Text);
       break;
+    case "appscheck":
+      onAppsCheck(payload);
+      break;
+    case "appsversions":
+      onAppsVersions(payload);
+      break;
+    case "appsprogress":
+      setStatus(t("appsDownloading", { pct: payload.Percent }));
+      break;
+    case "appsdone":
+      onAppsDone(payload);
+      break;
     case "diagnostics":
       setBusy(false);
       onDiagnosticsResult(payload);
@@ -717,6 +803,7 @@ async function boot() {
     setStatus(t("statusWelcome"));
   }
   updateButtonStates();
+  window.goCheckApps(false);
 }
 
 boot();

@@ -12,7 +12,7 @@ import (
 	"unicode/utf16"
 )
 
-// bindings are the nine functions the page calls as window.goX (web/app.js). Windows binds them to the WebView2
+// bindings are the functions the page calls as window.goX (web/app.js). Windows binds them to the WebView2
 // window (main.go); the Android app reaches them through callBinding.
 func bindings(a *app) map[string]interface{} {
 	return map[string]interface{}{
@@ -25,6 +25,9 @@ func bindings(a *app) map[string]interface{} {
 		"goDoAction":        a.doAction,
 		"goPullDiagnostics": a.pullDiagnostics,
 		"goQuit":            a.quit,
+		"goCheckApps":       a.checkApps,
+		"goAppVersions":     a.appVersions,
+		"goUseAppVersion":   a.useAppVersion,
 	}
 }
 

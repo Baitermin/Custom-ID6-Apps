@@ -21,6 +21,14 @@ def main():
     name = os.environ.get("ID6_INSTALLER_NAME", "ID6 App Installer")
     label = os.environ.get("ID6_BUILD_LABEL", "")
     ldflags = "-s -w -H windowsgui" + (f" -X 'main.buildLabel={label}'" if label else "")
+    # App downloads (appfiles.go): the release tag this installer's built-in apps are, and, for test builds
+    # only, where to fetch app files from instead of GitHub. No tag: downloads stay off.
+    tag = os.environ.get("ID6_RELEASE_TAG", "")
+    if tag:
+        ldflags += f" -X 'main.installerVersion={tag}'"
+    for env, var in (("ID6_RELEASES_URL", "releasesURL"), ("ID6_RELEASES_API", "releasesAPI")):
+        if os.environ.get(env):
+            ldflags += f" -X 'main.{var}={os.environ[env]}'"
     binary = dest / f"{name}.exe"
     subprocess.run(["go", "build", "-mod=vendor", "-trimpath", "-ldflags=" + ldflags, "-o", str(binary), "."], check=True)
     archive = dest / (name.replace(" - ", "-").replace(" ", "-") + "-Windows-x64.zip" if label else "ID6-App-Installer-Windows-x64.zip")
@@ -35,6 +43,13 @@ def main():
     hashes = {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
     hashes[binary.name] = hashlib.sha256(binary.read_bytes()).hexdigest()
     hashes[archive.name] = hashlib.sha256(archive.read_bytes()).hexdigest()
+    # The signed app files the installer downloads (ID6-App-Files.zip/.json/.json.sig), when the owner's key
+    # file is named in ID6_PACK_KEY.
+    if tag and os.environ.get("ID6_PACK_KEY"):
+        env = {k: v for k, v in os.environ.items() if k not in ("GOOS", "GOARCH")}
+        subprocess.run(["go", "run", "-mod=vendor", "./tools/packkey", "pack", tag, str(dest)], check=True, env=env)
+        for pack in ("ID6-App-Files.zip", "ID6-App-Files.json", "ID6-App-Files.json.sig"):
+            hashes[pack] = hashlib.sha256((dest / pack).read_bytes()).hexdigest()
     (dest / "SHA256SUMS.json").write_text(json.dumps(hashes, indent=2) + "\n")
     print("Built", binary)
     print("Packaged", archive)

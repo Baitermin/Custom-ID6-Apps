@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Build the installer as the Android app's library: libid6installer.so for arm64, payload inside.
+"""Build the installer as the Android app's library: libid6installer.so for arm64. It carries no apps: it downloads them
+(appfiles.go). ID6_RELEASE_TAG stamps the version (no tag: downloads stay off); ID6_RELEASES_URL /
+ID6_RELEASES_API point a test build somewhere other than GitHub, as in tools/build_release.py.
 
 Usage: python -B tools/build_android_lib.py [OUT_DIR]   (default: ../android/app/src/main/jniLibs/arm64-v8a)
 Needs the Android NDK: ANDROID_NDK_HOME, or the newest folder under %LOCALAPPDATA%/Android/Sdk/ndk.
@@ -27,7 +29,6 @@ def find_ndk():
 
 def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_OUT
-    subprocess.run([sys.executable, "-B", "tools/stage_payload.py", "--check"], cwd=ROOT, check=True)
     bin_dir = find_ndk() / "toolchains" / "llvm" / "prebuilt" / "windows-x86_64" / "bin"
     cc = bin_dir / f"aarch64-linux-android{MIN_SDK}-clang.cmd"
     if not cc.exists():
@@ -35,7 +36,12 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, GOOS="android", GOARCH="arm64", CGO_ENABLED="1", CC=str(cc))
     lib = out / "libid6installer.so"
-    subprocess.run(["go", "build", "-mod=vendor", "-trimpath", "-buildmode=c-shared", "-ldflags=-s -w",
+    ldflags = "-s -w"
+    for env_name, var in (("ID6_RELEASE_TAG", "installerVersion"), ("ID6_RELEASES_URL", "releasesURL"),
+                          ("ID6_RELEASES_API", "releasesAPI")):
+        if os.environ.get(env_name):
+            ldflags += f" -X 'main.{var}={os.environ[env_name]}'"
+    subprocess.run(["go", "build", "-mod=vendor", "-trimpath", "-buildmode=c-shared", "-ldflags=" + ldflags,
                     "-o", str(lib), "."], cwd=ROOT, env=env, check=True)
     (out / "libid6installer.h").unlink(missing_ok=True)   # c-shared writes a header the app doesn't use
     print(f"Built {lib} ({lib.stat().st_size // (1 << 20)} MB)")

@@ -504,14 +504,15 @@ class MStrobe : public bmw::PluginApp {
         if (expectStep_) {
             static const char *const steps[] = {"1/6  High beam LEFT", "2/6  High beam RIGHT",
                                                 "3/6  Xenon flap LEFT", "4/6  Xenon flap RIGHT",
-                                                "5/6  Front indicator LEFT", "6/6  Front indicator RIGHT"};
+                                                "5/6  Front indicator LEFT", "6/6  Front indicator RIGHT",
+                                                "High beam, both sides"};
             static const char *const rear[] = {"1/6  Brake light LEFT", "2/6  Brake light RIGHT",
                                                "3/6  Rear indicator LEFT", "4/6  Rear indicator RIGHT",
                                                "5/6  Reversing light LEFT", "6/6  Reversing light RIGHT"};
             char text[96];
             expectStep_ = false;
             snprintf(text, sizeof text, "%s  |  %s%s", job_ == kRear ? "Rear lamp test" : "High beam test",
-                     signal < 6 ? (job_ == kRear ? rear : steps)[signal] : "?", viaMost_ ? "  |  via MOST" : "");
+                     job_ == kRear ? (signal < 6 ? rear[signal] : "?") : signal < 7 ? steps[signal] : "?", viaMost_ ? "  |  via MOST" : "");
             status(text);
             return;
         }

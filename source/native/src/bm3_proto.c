@@ -122,7 +122,8 @@ size_t bm3_req_read_f301(unsigned char *out) {
 }
 int bm3_fallthrough_nrc(unsigned nrc) {
     /* 0x72: issue 41 (2026-12-13), a FEM car's DME refused the first plain read with it; reads only, so move on */
-    return nrc == 0x11 || nrc == 0x12 || nrc == 0x13 || nrc == 0x31 || nrc == 0x72 || nrc == 0x7E || nrc == 0x7F;
+    /* 0x33: issue 41 (2026-12-14), the same DME refused the 2C define of every address with it (security) */
+    return nrc == 0x11 || nrc == 0x12 || nrc == 0x13 || nrc == 0x31 || nrc == 0x72 || nrc == 0x33 || nrc == 0x7E || nrc == 0x7F;
 }
 
 size_t bm3_req_write(unsigned char sid, const unsigned char a[4], const unsigned char *bytes, unsigned n,

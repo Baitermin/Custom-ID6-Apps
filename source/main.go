@@ -75,6 +75,7 @@ func main() {
 	w.SetSize(480, 600, webview2.HintMin)
 
 	a := &app{w: webviewHost{w}}
+	a.useStartupApps()
 	for name, f := range bindings(a) {
 		if err := w.Bind(name, f); err != nil {
 			fmt.Fprintln(os.Stderr, "bind", name, err)

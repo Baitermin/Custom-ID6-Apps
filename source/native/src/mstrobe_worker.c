@@ -501,9 +501,35 @@ static void outputs_off(struct diag_link *link) {
     (void)io_control(link, give_back, sizeof give_back);
 }
 
+static int d542_timed(struct diag_link *link, unsigned fn, unsigned ms);
+/* A BDC (family B, issue 20: G11/750Li) accepts the per-side outputs above but lights nothing; its timed D542 high
+ * beam function (0x05, as the FRONT pattern) does, both sides at once. Step 6 = "both sides". The module ends each
+ * pulse itself, so nothing is left on if the test stops. */
+static unsigned char bdc_high_beam_test(struct diag_link *link) {
+    unsigned round;
+    (void)emit('#');
+    (void)emit(6);
+    for (round = 0; round < HB_ROUNDS && !cancelled; ++round) {
+        const int rc = d542_timed(link, 0x05, HB_ON_MS);
+        if (rc != 0) {
+            diag_link_event(link, "mstrobe high beam test (BDC): 2E D542 05 -> %s %02X", rc > 0 ? "NRC" : "no answer",
+                            rc > 0 ? (unsigned)rc : 0u);
+            if (rc > 0) { (void)emit('!'); (void)emit((unsigned char)rc); return 0; }
+            return 'N';
+        }
+        emit_layers(layer_bit(0x07) | layer_bit(0x08));
+        wait_until(bd_mono_ms() + HB_ON_MS);
+        (void)emit(0);
+        wait_until(bd_mono_ms() + HB_GAP_MS);
+    }
+    diag_link_event(link, "mstrobe high beam test (BDC): %s", cancelled ? "stopped" : "completed");
+    return cancelled ? 0 : 'D';
+}
+
 static unsigned char high_beam_test(struct diag_link *link) {
     unsigned round, i;
     if (cancelled || !emit('H')) return 0;
+    if (family == FAM_BDC) return bdc_high_beam_test(link);
     for (round = 0; round < HB_ROUNDS && !cancelled; ++round) {
         for (i = 0; i < HB_STEPS && !cancelled; ++i) {
             int rc;

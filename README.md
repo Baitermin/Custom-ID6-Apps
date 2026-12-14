@@ -8,6 +8,9 @@ wired ENET cable. The apps appear in iDrive under **My Vehicle** and run full-sc
 > installer, tick every box under **Pull diagnostics**, zip the folder it saves and attach the zip to a new issue on
 > this repository's [Issues](https://github.com/CalgonDD/Custom-ID6-Apps/issues) page, and I will try to resolve it.
 
+> **Works alongside NBT-AAD:** users have confirmed that these apps and NBT-AAD (Android Auto for NBT Evo) run side by
+> side on the same head unit ([#35](https://github.com/CalgonDD/Custom-ID6-Apps/issues/35)).
+
 ## The apps
 
 | App | What it does |

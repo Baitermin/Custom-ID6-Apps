@@ -45,7 +45,7 @@ public:
 #ifdef MAPPS_SUB
                 focus_in_at_(0),
 #endif
-                retry_at_(0), own_until_(0), blocked_at_(0), gear_(-1), pdc_(-1), vc_(-1), vc_shown_(-1) {
+                retry_at_(0), own_until_(0), blocked_at_(0), keep_at_(0), gear_(-1), pdc_(-1), vc_(-1), vc_shown_(-1) {
         memset(&cfg_, 0, sizeof cfg_);
         memset(kind_, 0, sizeof kind_);
         memset(image_, 0, sizeof image_);
@@ -232,6 +232,12 @@ public:
             asked_ = true;
         } else if (asked_ || state_ == SCREEN_UP) {
             hide(asked_ ? "not_allowed" : "still_up");
+        } else if (visible_ && child_ > 0 && t >= keep_at_) {
+            // Hidden while the app is still open (OPTION, settings, reverse): an empty packet keeps the program from
+            // its 5 s idle exit, which made the picture come back 5 s late (issue 20).
+            const uint32_t w[4] = {DASH_MAGIC, 0u, seq_, 0u};
+            command(w, sizeof w);
+            keep_at_ = t + 1000u;
         }
     }
     // Sends the page's values now if the picture is up or wanted (MStrobe's knob ring, 2026-11-27): a datagram, so
@@ -262,7 +268,7 @@ private:
 #ifdef MAPPS_SUB
         focus_in_at_,   // M Apps: when the page last got the focus
 #endif
-        retry_at_, own_until_, blocked_at_;
+        retry_at_, own_until_, blocked_at_, keep_at_;
     int gear_, pdc_, vc_, vc_shown_;
     char gear_raw_[48], pdc_raw_[48], wait_why_[64];
     unsigned char kind_[sizeof kDashModels / sizeof kDashModels[0]];   // 0 nothing yet, 1 picture, 2 text

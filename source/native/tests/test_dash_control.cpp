@@ -252,6 +252,17 @@ int main(){
         run(app,600);assert(count(1)>=1);
         status(SCREEN_UP);
     }
+    // OPTION or another iDrive screen over the app for 6 s (issue 20): the hidden program keeps hearing from the
+    // plugin (an empty packet about once a second), so it never stops by itself and the picture is back at once.
+    app->cds("hmi.graphicalContext","{\"graphicalContext\":{\"visibleContext\":301}}");
+    assert(count(2)==1);
+    status(SCREEN_DOWN);
+    run(app,6000);
+    assert(count(0)>=5);
+    app->cds("hmi.graphicalContext","{\"graphicalContext\":{\"visibleContext\":55}}");
+    app->event(kMainPage,1,false);app->event(kMainPage,1,true);
+    run(app,600);assert(count(1)>=1);
+    status(SCREEN_UP);
     // The program stops while up: "--restore", then a 5 s pause before the next start.
     run(app,200);
     program_dead=true;

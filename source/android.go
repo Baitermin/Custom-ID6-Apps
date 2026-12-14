@@ -15,6 +15,7 @@ static int set_sock_network(long long handle, int fd) {
 import "C"
 
 import (
+	"embed"
 	"encoding/hex"
 	"encoding/json"
 	"net"
@@ -26,6 +27,11 @@ import (
 )
 
 // The Android app (android/) loads this as libid6installer.so; bridge_android.c is its JNI side.
+
+// The Android app carries no apps; it installs the ones it downloads (appfiles.go).
+var embeddedPayload embed.FS
+
+func init() { builtInApps = false }
 
 var (
 	androidHost = newQueueHost()
@@ -49,6 +55,7 @@ func ID6Init(filesDir, keyHex *C.char) {
 		defer addrsMu.Unlock()
 		return append([]net.Addr(nil), addrs...), nil
 	}
+	androidApp.useStartupApps() // needs XDG_CONFIG_HOME: the downloaded apps live in <filesDir>/ID6AppInstaller/apps
 }
 
 // ID6SetLocalAddrs takes the USB Ethernet network's IPv4 addresses, comma-separated (Android refuses apps the

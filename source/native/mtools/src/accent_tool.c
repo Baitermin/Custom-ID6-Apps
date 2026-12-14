@@ -1,9 +1,9 @@
 /* mtools-accent-qnx: the iDrive accent colour (design MTOOLS_ACCENT_COLOUR_DESIGN_2026-12-07.md 0.10-0.12, owner
- * approved 2026-12-07). Recolours BMW's own 14 accent files (src/accent_core.h) or puts the factory ones back.
+ * approved 2026-12-07). Recolours BMW's own 14 accent files (+ 15 optional ones) (src/accent_core.h) or puts the factory ones back.
  *
  *   mtools-accent-qnx --apply RRGGBB   the whole accent in that colour (test G's rule)
  *   mtools-accent-qnx --restore        factory orange
- *   mtools-accent-qnx --check          are all 14 files ones we know? changes nothing
+ *   mtools-accent-qnx --check          are all 14 files ones we know (optional ones may be skipped)? changes nothing
  *   mtools-accent-qnx --started        iDrive started: probation count (src/picture_guard.h), automatic restore
  *                                      after 3 starts in a row that never ran for a minute
  *   mtools-accent-qnx --healthy        this start has run for a minute
@@ -67,8 +67,8 @@ static int acc_test_rename(const char* from, const char* to) { remove(to); retur
 #include "accent_apps.h"
 #include "picture_guard.h"
 
-static char kRoot[300] = "/fs/sda0/opt/hmi/ID5/data/ro/bmw/id6l/widgetasset";
-static char kRepo[300] = "/fs/sda0/repository/istep/opt/hmi/ID5/data/ro/bmw/id6l/widgetasset";
+static char kRoot[300] = "/fs/sda0/opt/hmi/ID5/data/ro";
+static char kRepo[300] = "/fs/sda0/repository/istep/opt/hmi/ID5/data/ro";
 static char kDir[300] = "/var/opt/hmi/data/ID5/MTools-accent";
 static char kPlugins[300] = "/var/opt/hmi/data/ID5/Plugins";
 static char kFactoryDir[360], kProbation[360], kAutoRestored[360], kColour[360], kAppsDir[360], kMap[360];
@@ -220,6 +220,7 @@ static int write_all(unsigned char want[][ACC_MAX_FILE * 2], const long* wn, int
     }
     if (result) {   /* put EVERY file back to factory (never a mix of two colours) */
         for (i = 0; i < ACC_NFILES; ++i) {
+            if (g_factory_n[i] <= 0 && kAccFiles[i].optional) continue;   /* never touched */
             path_of(p, sizeof p, kRoot, kAccFiles[i].rel);
             if (g_factory_n[i] > 0 && same_contents(p, g_factory[i], g_factory_n[i])) continue;
             if (g_factory_n[i] <= 0 || replace_file(p, g_factory[i], g_factory_n[i], 1) != 0 ||
@@ -419,6 +420,10 @@ int main(int argc, char** argv) {
     for (i = 0; i < ACC_NFILES; ++i) {
         char p[480];
         path_of(p, sizeof p, kRoot, kAccFiles[i].rel);
+        if (kAccFiles[i].optional) {   /* missing or another version: left alone */
+            if (access(p, F_OK) != 0 || !load_factory(i, &from_live[i])) g_factory_n[i] = -1;
+            continue;
+        }
         if (access(p, F_OK) != 0) { fprintf(stderr, "missing %s\n", p); return 12; }
         if (!load_factory(i, &from_live[i])) { fprintf(stderr, "not a known factory file: %s\n", kAccFiles[i].rel); ++missing; }
     }
@@ -438,6 +443,7 @@ int main(int argc, char** argv) {
 
     if (missing) return 30;
     for (i = 0; i < ACC_NFILES; ++i) {
+        if (g_factory_n[i] <= 0) { g_new_n[i] = 0; continue; }   /* an optional file left alone */
         g_new_n[i] = hex ? acc_make(i, g_factory[i], g_factory_n[i], &t, g_new[i], (long)sizeof g_new[i]) : 1;
         if (g_new_n[i] <= 0) { fprintf(stderr, "%s: recolour check failed (%ld)\n", kAccFiles[i].rel, g_new_n[i]); return 31; }
     }
@@ -450,6 +456,7 @@ int main(int argc, char** argv) {
     mkdir(kFactoryDir, 0755);
     for (i = 0; i < ACC_NFILES; ++i) {
         char p[480];
+        if (g_factory_n[i] <= 0) continue;
         path_of(p, sizeof p, kFactoryDir, kAccFiles[i].flat);
         if (same_contents(p, g_factory[i], g_factory_n[i])) continue;
         if (replace_file(p, g_factory[i], g_factory_n[i], 0) != 0 || !same_contents(p, g_factory[i], g_factory_n[i])) return 13;
@@ -459,6 +466,7 @@ int main(int argc, char** argv) {
     /* nothing to change? */
     for (i = 0; i < ACC_NFILES; ++i) {
         char p[480];
+        if (g_new_n[i] <= 0) continue;
         path_of(p, sizeof p, kRoot, kAccFiles[i].rel);
         if (!same_contents(p, g_new[i], g_new_n[i])) break;
     }

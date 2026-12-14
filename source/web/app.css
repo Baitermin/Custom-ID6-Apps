@@ -113,6 +113,16 @@ h2 {
   top: 0;
   z-index: 50;
 }
+/* ---- app downloads: newer app files from the latest release ---- */
+.apps-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  background: var(--card);
+  border-bottom: 1px solid var(--card-border);
+}
+.apps-bar[hidden] { display: none; }
 .brand { display: flex; flex-direction: column; margin-right: 18px; line-height: 1.1; }
 .brand-title { font-weight: 700; font-size: 13px; }
 .brand-sub { font-size: 10.5px; color: var(--text-faint); }

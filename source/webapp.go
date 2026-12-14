@@ -38,6 +38,8 @@ type app struct {
 	// from testing with more than one session open). findCar() isn't
 	// guarded: discover() is a UDP broadcast, not an SSH session.
 	carBusy sync.Mutex
+	// apps: the built-in or downloaded app files installs use (webapp_apps.go).
+	apps appsState
 }
 
 // withCar runs action only if no other car-touching action is already in
@@ -87,6 +89,7 @@ type bootstrapData struct {
 	Width, Height          int
 	DiagSections           []diagSectionInfo
 	Apps                   []appInfo
+	AppsVersion            string // the app files installs use (built in or downloaded), "" when unstamped
 }
 
 func (a *app) bootstrap() (bootstrapData, error) {
@@ -113,6 +116,9 @@ func (a *app) bootstrap() (bootstrapData, error) {
 	for _, p := range apps {
 		data.Apps = append(data.Apps, appInfo{Name: p.name, Display: displayName(p.name)})
 	}
+	a.apps.mu.Lock()
+	data.AppsVersion = a.apps.version
+	a.apps.mu.Unlock()
 	return data, nil
 }
 
@@ -249,11 +255,17 @@ func (a *app) connect(in actionInput) (string, error) {
 
 func (a *app) doAction(action string, in actionInput) (string, error) {
 	logActionStart(action, in)
+	if action == "install" && !builtInApps && !a.hasApps() {
+		return "err_no_apps", nil
+	}
 	vin, errCode := buildVehicleInput(in)
 	if errCode != "" {
 		return errCode, nil
 	}
 	started := a.withCar(func() {
+		if action == "install" {
+			a.recheckApps()
+		}
 		result := doVehicleAction(action, vin, in.Remount)
 		a.emit(action, result)
 	})

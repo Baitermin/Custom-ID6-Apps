@@ -45,7 +45,8 @@ func TestCallBindingRefusesBadCalls(t *testing.T) {
 	}
 }
 
-func TestBindingsHasTheNinePageFunctions(t *testing.T) {
+// The page's window.goX functions, the bindings, and the Android shim's list are the same names.
+func TestBindingsMatchThePageFunctions(t *testing.T) {
 	page, err := os.ReadFile("web/app.js")
 	if err != nil {
 		t.Fatal(err)
@@ -63,8 +64,20 @@ func TestBindingsHasTheNinePageFunctions(t *testing.T) {
 	}
 	sort.Strings(w)
 	sort.Strings(got)
-	if len(w) != 9 || strings.Join(w, ",") != strings.Join(got, ",") {
+	if len(w) < 12 || strings.Join(w, ",") != strings.Join(got, ",") {
 		t.Fatalf("page uses %v, bindings have %v", w, got)
+	}
+	shim, err := os.ReadFile("../android/app/src/main/assets/shim.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var s []string
+	for _, name := range regexp.MustCompile(`"(go[A-Za-z]+)"`).FindAllStringSubmatch(string(shim), -1) {
+		s = append(s, name[1])
+	}
+	sort.Strings(s)
+	if strings.Join(s, ",") != strings.Join(w, ",") {
+		t.Fatalf("Android shim has %v, page uses %v", s, w)
 	}
 }
 

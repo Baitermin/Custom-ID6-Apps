@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"crypto/rand"
 	"crypto/sha256"
-	"embed"
 	"encoding/hex"
 	"encoding/xml"
 	"errors"
@@ -19,9 +18,6 @@ import (
 
 	"golang.org/x/crypto/ssh"
 )
-
-//go:embed payload
-var embeddedPayload embed.FS
 
 var bundled fs.FS = embeddedPayload
 
@@ -154,6 +150,29 @@ for id in $(lml get surfaces | sed -n 's/^- Surface \([0-9]*\) .*/\1/p'); do
     done_s="$done_s $id"
     echo "-- get surface $id --"; lmc get surface $id
 done
+echo
+`},
+	// Issue 29 (2026-12-14): what MTools' picture tool decides from (native/mtools/src/hero_path.h): the model,
+	// iDrive's brand, the car-picture entries of iDrive's picture lists (file and car codes only, not the rest of
+	// BMW's list) and whether each picture is there, plus MTools' own backups. Read-only.
+	{"carpic", "MTools car picture: model, iDrive's car picture list and backups", `echo '=== MTools car picture (read-only: model, brand, iDrive car picture list entries, MTools backups) ==='
+echo '-- car model (carplay.ini) --'
+grep '^Model=' /var/opt/conn/carplay/carplay.ini 2>/dev/null || echo '(no Model= line in /var/opt/conn/carplay/carplay.ini)'
+echo '-- HMI_BRAND of the running iDrive (00 = BMW) --'
+brand=$(pidin -p HmiMain3D env 2>/dev/null | grep 'HMI_BRAND=')
+echo "${brand:-(not found)}"
+for list in /fs/sda0/opt/hmi/ID5/data/ro/*/id6l/assetDB/resources.ptr; do
+    test -f "$list" || continue
+    echo "-- car pictures in $list (file and car codes only) --"
+    sed -n -e '/hero_myvehicle_[^"]*\/widget/,/^resourcebundle {/{' -e '/file:/p' -e '/value:/p' -e '/ariantFlag {/p' -e '}' "$list"
+    echo '-- are those pictures there? --'
+    for picture in $(sed -n 's/.*file: "\([^"]*hero_myvehicle_[^"]*\.png\)".*/\1/p' "$list"); do
+        if test -f "/fs/sda0/opt/hmi/ID5/data/ro/$picture"; then echo "present: $picture"; else echo "missing: $picture"; fi
+    done
+done
+echo '-- MTools picture backups and probation --'
+ls -l /var/opt/hmi/data/ID5/MTools-picture 2>&1
+cat /var/opt/hmi/data/ID5/MTools-picture/probation 2>/dev/null
 echo
 `},
 	{"system", "System, display and install state", `echo '=== uname ==='
@@ -466,10 +485,10 @@ fi
 echo
 `},
 	// The Vehicle data the V850 copies from CAN onto MOST (05.00.621 speed, 05.00.CD0 probably engine speed, ...;
-	// owner's findings 2026-11-20). mstrobe-qnx --vehicle-probe: 15 s listening (nothing sent on MOST), then
-	// 8 Gets + a Notification Set, 15 s, and the Notification cleared. Engine speed is read over OBD once a
+	// owner's findings 2026-11-20). mstrobe-qnx --vehicle-probe: 15 s listening only (nothing sent on MOST).
+	// Never --subscribe: its Notification Set rebooted an M car (issue 24). Engine speed is read over OBD once a
 	// second for comparison. The DSI client's guard keeps every other request and message from being sent.
-	{"vehicle", "MOST vehicle data probe (engine running, rev it gently; about 40 s)", `echo '=== MOST vehicle data probe (FBlock 05.00 from the V850; listen, then Get + Notification, then clear) ==='
+	{"vehicle", "MOST vehicle data probe (engine running, rev it gently; about 20 s)", `echo '=== MOST vehicle data probe (FBlock 05.00 from the V850; listen only) ==='
 dir="` + root + `/Plugins/MStrobe"
 worker="$dir/mstrobe-qnx"
 gateway=$(cat "$dir/gateway-ip.txt" 2>/dev/null)
@@ -479,7 +498,7 @@ else
     echo "gateway: ${gateway:-none (the probe runs without the OBD comparison)}"
     if test -n "$gateway"; then set -- --host "$gateway"; else set --; fi
     # The DSI library's dependencies live in /opt/sys/lib, which the SSH shell lacks (see the lighting section).
-    LD_LIBRARY_PATH=/lib:/usr/lib:/boot/lib:/opt/sys/lib "$worker" "$@" --vehicle-probe --subscribe 2>&1
+    LD_LIBRARY_PATH=/lib:/usr/lib:/boot/lib:/opt/sys/lib "$worker" "$@" --vehicle-probe 2>&1
     echo "(probe exit status $?)"
 fi
 echo
