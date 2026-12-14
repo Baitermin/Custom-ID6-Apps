@@ -10,12 +10,28 @@ android {
         applicationId = "com.calgondd.id6installer"
         minSdk = 29
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        // A release takes the GitHub tag (tools/build_android_release.py); code = commits, so every build installs
+        // over the last.
+        versionCode = System.getenv("ID6_VERSION_CODE")?.toInt() ?: 1
+        versionName = System.getenv("ID6_RELEASE_TAG")?.removePrefix("v") ?: "0.1.0"
         ndk { abiFilters += "arm64-v8a" }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
-    buildTypes { release { isMinifyEnabled = false } }
+    // The release key is never in git: its file and passwords come only from these environment variables.
+    signingConfigs {
+        create("release") {
+            System.getenv("ID6_KEYSTORE")?.let { storeFile = file(it) }
+            storePassword = System.getenv("ID6_KEYSTORE_PASS")
+            keyAlias = System.getenv("ID6_KEY_ALIAS")
+            keyPassword = System.getenv("ID6_KEY_PASS")
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            if (System.getenv("ID6_KEYSTORE") != null) signingConfig = signingConfigs.getByName("release")
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

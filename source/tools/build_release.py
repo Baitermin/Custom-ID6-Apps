@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Package the current Windows WebView2 installer from verified local payloads."""
+import argparse
 import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -11,11 +13,22 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def add_apk(dest, apk, hashes):
+    """Copies the signed phone app (tools/build_android_release.py) into the release under its public name."""
+    out = dest / "ID6-App-Installer-Android.apk"
+    shutil.copyfile(apk, out)
+    hashes[out.name] = hashlib.sha256(out.read_bytes()).hexdigest()
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("dest", nargs="?", type=Path, help="output folder (default: dist)")
+    parser.add_argument("--apk", type=Path, help="signed Android app to add to the release")
+    args = parser.parse_args()
     os.chdir(ROOT)
     subprocess.run([sys.executable, "tools/stage_payload.py", "--check"], check=True)
     os.environ.update(GOOS="windows", GOARCH="amd64", CGO_ENABLED="0")
-    dest = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "dist"
+    dest = args.dest.resolve() if args.dest else ROOT / "dist"
     dest.mkdir(parents=True, exist_ok=True)
     # Special builds (tools/build_mshift_test_installers.py) set these; the normal installer leaves them unset.
     name = os.environ.get("ID6_INSTALLER_NAME", "ID6 App Installer")
@@ -50,6 +63,8 @@ def main():
         subprocess.run(["go", "run", "-mod=vendor", "./tools/packkey", "pack", tag, str(dest)], check=True, env=env)
         for pack in ("ID6-App-Files.zip", "ID6-App-Files.json", "ID6-App-Files.json.sig"):
             hashes[pack] = hashlib.sha256((dest / pack).read_bytes()).hexdigest()
+    if args.apk:
+        add_apk(dest, args.apk.resolve(), hashes)
     (dest / "SHA256SUMS.json").write_text(json.dumps(hashes, indent=2) + "\n")
     print("Built", binary)
     print("Packaged", archive)
