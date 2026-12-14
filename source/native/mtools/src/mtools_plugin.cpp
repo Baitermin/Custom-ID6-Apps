@@ -522,6 +522,13 @@ class MTools : public bmw::PluginApp {
         if (picture_job_ > 0) {
             if (!mtools_reap(picture_job_, &code)) return;
             picture_job_ = -1;
+            {   // the result in the shared trace, so a pull shows why a picture didn't change (issue 29)
+                char line[48];
+                snprintf(line, sizeof line, "picture %s exit %d",
+                         pictureJobKind_ == kJobStarted ? "started" : pictureJobKind_ == kJobHealthy ? "healthy"
+                         : pictureRestoring_ ? "restore" : "install", code);
+                trace_event("MTools", line);
+            }
             if (pictureJobKind_ == kJobUser) {
                 snprintf(pictureStatus_, sizeof pictureStatus_, "%s", pictureResult(code, pictureRestoring_));
             } else if (pictureJobKind_ == kJobStarted && (code == 20 || code == 21)) {
