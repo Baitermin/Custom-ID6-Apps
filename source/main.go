@@ -72,6 +72,7 @@ func main() {
 	w.SetSize(480, 600, webview2.HintMin)
 
 	a := &app{w: w}
+	a.useStartupApps()
 	bind := func(name string, f interface{}) {
 		if err := w.Bind(name, f); err != nil {
 			fmt.Fprintln(os.Stderr, "bind", name, err)
@@ -86,6 +87,9 @@ func main() {
 	bind("goDoAction", a.doAction)
 	bind("goPullDiagnostics", a.pullDiagnostics)
 	bind("goQuit", a.quit)
+	bind("goCheckApps", a.checkApps)
+	bind("goAppVersions", a.appVersions)
+	bind("goUseAppVersion", a.useAppVersion)
 
 	w.Navigate(url + "/index.html")
 	w.Run()
