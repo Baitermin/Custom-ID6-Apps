@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"time"
 )
 
 func decodeCall(t *testing.T, out string) map[string]json.RawMessage {
@@ -109,5 +110,21 @@ func TestASCIIJSONEscapesEverythingOutsideASCII(t *testing.T) {
 	var a, b map[string]string
 	if json.Unmarshal([]byte(in), &a) != nil || json.Unmarshal([]byte(out), &b) != nil || a["Text"] != b["Text"] {
 		t.Fatalf("%q decodes differently from %q", out, in)
+	}
+}
+
+func TestCarSocketsGoThroughSocketControl(t *testing.T) {
+	old := socketControl
+	defer func() { socketControl = old }()
+	calls := 0
+	socketControl = func(uintptr) error { calls++; return errors.New("stop here") }
+	if _, err := enetDial("", "169.254.1.1", "22", time.Second); err == nil || !strings.Contains(err.Error(), "stop here") {
+		t.Fatalf("enetDial: %v", err)
+	}
+	if gateways, heads := broadcast("169.254.1.2"); len(gateways)+len(heads) != 0 {
+		t.Fatal("broadcast went ahead")
+	}
+	if calls != 2 {
+		t.Fatalf("socketControl ran %d times, want 2 (dial and broadcast)", calls)
 	}
 }

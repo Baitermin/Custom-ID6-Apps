@@ -3,7 +3,14 @@
 package main
 
 /*
+#cgo LDFLAGS: -landroid
 #include <stdlib.h>
+#include <errno.h>
+#include <android/multinetwork.h>
+
+static int set_sock_network(long long handle, int fd) {
+    return android_setsocknetwork((net_handle_t)handle, fd) == 0 ? 0 : errno;
+}
 */
 import "C"
 
@@ -14,6 +21,7 @@ import (
 	"os"
 	"strings"
 	"sync"
+	"syscall"
 	"unsafe"
 )
 
@@ -57,6 +65,22 @@ func ID6SetLocalAddrs(csv *C.char) {
 	addrsMu.Lock()
 	addrs = list
 	addrsMu.Unlock()
+}
+
+// ID6SetNetwork ties every car socket to the USB Ethernet network (Network.getNetworkHandle); 0 unties them.
+//
+//export ID6SetNetwork
+func ID6SetNetwork(handle C.longlong) {
+	if handle == 0 {
+		socketControl = nil
+		return
+	}
+	socketControl = func(fd uintptr) error {
+		if e := C.set_sock_network(handle, C.int(fd)); e != 0 {
+			return syscall.Errno(e)
+		}
+		return nil
+	}
 }
 
 //export ID6Call

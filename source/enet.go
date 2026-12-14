@@ -38,6 +38,17 @@ func usableIP(text string) (netip.Addr, error) {
 // localAddrs lists this machine's addresses; the Android app sets it, as Android refuses the interface list to apps.
 var localAddrs = net.InterfaceAddrs
 
+// socketControl, when set, runs on every car socket before it connects. The Android app sets it to tie the socket
+// to the USB Ethernet network: Go makes its own sockets, so Android's per-app network choice doesn't reach them.
+var socketControl func(fd uintptr) error
+
+func carSocket(fd uintptr) error {
+	if socketControl == nil {
+		return nil
+	}
+	return socketControl(fd)
+}
+
 func discover() ([]endpoint, error) {
 	addrs, err := localAddrs()
 	if err != nil {
@@ -89,7 +100,11 @@ var addressTag = regexp.MustCompile(`DIAGADR(10|62|63)`)
 func broadcast(local string) (gateways, heads []string) {
 	lc := net.ListenConfig{Control: func(_, _ string, c syscall.RawConn) error {
 		var err error
-		if e := c.Control(func(fd uintptr) { err = enableBroadcast(fd) }); e != nil {
+		if e := c.Control(func(fd uintptr) {
+			if err = carSocket(fd); err == nil {
+				err = enableBroadcast(fd)
+			}
+		}); e != nil {
 			return e
 		}
 		return err
@@ -136,7 +151,13 @@ func enetDial(local, host, port string, limit time.Duration) (net.Conn, error) {
 	if _, err := usableIP(host); err != nil {
 		return nil, err
 	}
-	d := net.Dialer{Timeout: limit}
+	d := net.Dialer{Timeout: limit, Control: func(_, _ string, c syscall.RawConn) error {
+		var err error
+		if e := c.Control(func(fd uintptr) { err = carSocket(fd) }); e != nil {
+			return e
+		}
+		return err
+	}}
 	if local != "" {
 		if _, err := usableIP(local); err != nil {
 			return nil, err
