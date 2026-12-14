@@ -26,11 +26,16 @@ object EventPump {
                 val kind = event.getString("Kind")
                 val payload = if (event.isNull("Payload")) "null" else event.get("Payload").toString()
                 when (kind) {
-                    "busy" -> { busy = true; app.startForegroundService(Intent(app, CarActionService::class.java)) }
-                    "idle" -> { busy = false; app.stopService(Intent(app, CarActionService::class.java)) }
-                    "diagnostics" -> if (runCatching { JSONObject(payload).optString("Error") }.getOrNull() == "") {
-                        diagnosticsZip = runCatching { Share.saveLastDiagnostics(app) }.getOrNull()
-                    }
+                    // An exception here would end the whole process, and with it a running install.
+                    "busy" -> { busy = true; runCatching { app.startForegroundService(Intent(app, CarActionService::class.java)) } }
+                    // Never stopService: an action that fails at once (no cable) sends "idle" before the service has
+                    // gone foreground, and stopping it then crashes the app. The service stops itself.
+                    "idle" -> { busy = false; CarActionService.running?.stopIfIdle() }
+                    // A failed pull clears the last zip, so Share never sends an older pull as if it were this one.
+                    "diagnostics" -> diagnosticsZip =
+                        if (runCatching { JSONObject(payload).optString("Error") }.getOrNull() == "") {
+                            runCatching { Share.saveLastDiagnostics(app) }.getOrNull()
+                        } else null
                 }
                 screen?.onInstallerEvent(kind, payload)
             }

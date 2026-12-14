@@ -42,8 +42,9 @@ class MainActivity : Activity() {
         }
         web.addJavascriptInterface(NativeCalls(), "ID6Native")
 
-        // Shown when the app is opened again while a car action started earlier is still running: this new page
-        // missed that action's progress, so it waits under the cover and reloads when the action is done.
+        // Shown when the app is opened again while a car action started earlier is still running. The page under it
+        // still gets the action's result, so on "idle" the cover just goes (no reload, which would wipe the result).
+        EventPump.screen = this // before reading busy, so an "idle" from now on reaches this screen
         cover = TextView(this).apply {
             text = "Still working on your car…\nKeep the cable connected."
             textSize = 20f
@@ -65,7 +66,6 @@ class MainActivity : Activity() {
             addView(share, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = 48 })
         })
         web.loadUrl(PAGE)
-        EventPump.screen = this
 
         // Android 13+: the "Working on your car" notification needs this; without it the work still runs.
         if (Build.VERSION.SDK_INT >= 33 &&
@@ -85,15 +85,10 @@ class MainActivity : Activity() {
         when (kind) {
             "quit" -> runOnUiThread { finish() }
             "busy" -> runOnUiThread { share.visibility = View.GONE }
-            "idle" -> runOnUiThread {
-                if (cover.visibility == View.VISIBLE) {
-                    cover.visibility = View.GONE
-                    web.reload()
-                }
-            }
+            "idle" -> runOnUiThread { cover.visibility = View.GONE }
             else -> runOnUiThread {
                 web.evaluateJavascript(Events.pageJs(kind, payloadJson), null)
-                if (kind == "diagnostics" && EventPump.diagnosticsZip != null) share.visibility = View.VISIBLE
+                if (kind == "diagnostics") share.visibility = if (EventPump.diagnosticsZip != null) View.VISIBLE else View.GONE
             }
         }
     }

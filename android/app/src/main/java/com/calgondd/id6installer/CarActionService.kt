@@ -14,6 +14,7 @@ import android.os.PowerManager
  * or taking a call must not stop an install half way. Started on "busy", stopped on "idle" (EventPump). */
 class CarActionService : Service() {
     private var wake: PowerManager.WakeLock? = null
+    @Volatile private var lastStart = 0
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val nm = getSystemService(NotificationManager::class.java)
@@ -32,11 +33,19 @@ class CarActionService : Service() {
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "id6installer:car")
                 .apply { acquire(60 * 60 * 1000L) } // released on idle; the cap only guards against a lost "idle"
         }
-        if (!EventPump.busy) stopSelf() // "idle" came before the service started
+        lastStart = startId
+        running = this // before reading busy: an "idle" in between then finds this service and stops it
+        stopIfIdle() // "idle" came before the service started
         return START_NOT_STICKY
     }
 
+    /** Stops only if no newer "busy" started it again since (stopSelf with the last start id). */
+    fun stopIfIdle() {
+        if (!EventPump.busy) stopSelf(lastStart)
+    }
+
     override fun onDestroy() {
+        if (running === this) running = null
         wake?.let { if (it.isHeld) it.release() }
         wake = null
         super.onDestroy()
@@ -44,5 +53,9 @@ class CarActionService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    companion object { private const val CHANNEL = "car" }
+    companion object {
+        private const val CHANNEL = "car"
+        /** The service once it is in the foreground (only then may it be stopped). */
+        @Volatile var running: CarActionService? = null
+    }
 }

@@ -24,5 +24,13 @@ class AddApkTest(unittest.TestCase):
             self.assertEqual(hashes, {out.name: hashlib.sha256(b"PK fake apk").hexdigest()})
 
 
+class AndroidReleaseTagTest(unittest.TestCase):
+    def test_a_beta_tag_is_refused_because_the_phone_app_could_never_get_apps(self):
+        import build_android_release
+        self.assertTrue(build_android_release.tag_ok("v1.9.0"))
+        for tag in ("v1.9.0-beta.1", "1.9.0", "v1.9", ""):
+            self.assertFalse(build_android_release.tag_ok(tag), tag)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -19,12 +19,18 @@ ANDROID = ROOT.parent / "android"
 SIGNING = ("ID6_KEYSTORE", "ID6_KEYSTORE_PASS", "ID6_KEY_ALIAS", "ID6_KEY_PASS")
 
 
+def tag_ok(tag):
+    """A full release tag only: downloads stay off for beta tags (appfiles.go downloadsAllowed), and the phone app
+    carries no apps, so a beta-tagged phone app could never get any."""
+    return re.fullmatch(r"v\d+\.\d+\.\d+", tag) is not None
+
+
 def main():
     missing = [v for v in ("ID6_RELEASE_TAG",) + SIGNING if not os.environ.get(v)]
     if missing:
         sys.exit("Missing: " + ", ".join(missing))
-    if not re.fullmatch(r"v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?", os.environ["ID6_RELEASE_TAG"]):
-        sys.exit("ID6_RELEASE_TAG must look like v1.9.0")
+    if not tag_ok(os.environ["ID6_RELEASE_TAG"]):
+        sys.exit("ID6_RELEASE_TAG must be a full release like v1.9.0 (no beta: the phone app could not get apps)")
     for test_only in ("ID6_RELEASES_URL", "ID6_RELEASES_API"):
         if os.environ.get(test_only):
             sys.exit(test_only + " is for test builds only: unset it for a release")

@@ -26,7 +26,9 @@ object DataKey {
             runCatching { return open(sealed) } // a key store reset (e.g. new lock screen) loses it: make a new one
         }
         val key = ByteArray(32).also { SecureRandom().nextBytes(it) }
-        prefs.edit().putString(ENTRY, seal(key)).apply()
+        // No usable key store on this phone: no key, so the password just isn't remembered (the app still works).
+        val sealed = runCatching { seal(key) }.getOrElse { return "" }
+        prefs.edit().putString(ENTRY, sealed).apply()
         return key.joinToString("") { "%02x".format(it) }
     }
 
