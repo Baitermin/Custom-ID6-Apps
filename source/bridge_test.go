@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"net"
@@ -139,5 +140,38 @@ func TestCarSocketsGoThroughSocketControl(t *testing.T) {
 	}
 	if calls != 2 {
 		t.Fatalf("socketControl ran %d times, want 2 (dial and broadcast)", calls)
+	}
+}
+
+// The Android app saves the password sealed with its Keystore-held key: never readable from the file without it.
+func TestSavedPasswordIsNotStoredInPlainText(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", dir)
+	t.Setenv("HOME", dir)
+	t.Setenv("APPDATA", dir)
+	oldP, oldU := protectPassword, unprotectPassword
+	defer func() { protectPassword, unprotectPassword = oldP, oldU }()
+	useKey := func(k byte) {
+		key := bytes.Repeat([]byte{k}, 32)
+		protectPassword = func(p []byte) ([]byte, error) { return sealWithKey(key, p) }
+		unprotectPassword = func(p []byte) ([]byte, error) { return openWithKey(key, p) }
+	}
+	useKey(1)
+	if err := saveConnection(savedConnection{}, "hunter2-secret"); err != nil {
+		t.Fatal(err)
+	}
+	path, _ := settingsPath()
+	data, _ := os.ReadFile(path)
+	encoded := base64.StdEncoding.EncodeToString([]byte("hunter2-secret")) // the file stores the sealed bytes as base64
+	if bytes.Contains(data, []byte("hunter2-secret")) || bytes.Contains(data, []byte(encoded)) {
+		t.Fatal("password is readable in the settings file")
+	}
+	saved, _ := loadSavedConnection()
+	if got := decryptSavedPassword(saved); got != "hunter2-secret" {
+		t.Fatalf("got %q back", got)
+	}
+	useKey(2)
+	if got := decryptSavedPassword(saved); got != "" {
+		t.Fatalf("a different key gave %q", got)
 	}
 }
