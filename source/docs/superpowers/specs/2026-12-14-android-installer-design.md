@@ -51,10 +51,11 @@ The owner's requirement: **phone-only from the start** (no laptop at any step).
 
 ### Structure
 
-- **Core move (my call):** `gomobile bind` can't use `package main`, so the installer core moves from `source/*.go`
-  (package main) into its own package (`source/installer/`). `source/main.go` stays as the thin Windows entry
-  (WebView2 window). This move is mechanical and comes first: the full Go test suite must pass unchanged
-  (same tests, moved with the code) before any Android work, and the Windows exe must behave identically.
+- **No core move (my call, revised 2026-12-14 while planning):** the installer stays in `package main` and is
+  built for Android as a shared library (`go build -buildmode=c-shared`, Android NDK), with a small JNI file.
+  Moving it into its own package for `gomobile` would break the embedded `payload/`, `web/` and
+  `installer-profiles.json` paths and about 20 tests that read `native/...` relative to `source/`. Windows-only
+  files get build tags (`main.go`, `dpapi.go`); the Windows exe and the whole Go test suite stay unchanged.
 - **The page bridge:** today `main.go` binds nine functions (`goBootstrap`, `goSetTheme`, `goSetLanguage`,
   `goClearRemembered`, `goFindCar`, `goConnect`, `goDoAction`, `goPullDiagnostics`, `goQuit`) and Go sends events
   with `window.__ipcEvent(kind, payload)`. The core gets a small host interface (emit an event, quit) instead of a
@@ -114,14 +115,14 @@ on a 360-wide phone).
 
 ## Order of work
 
-0. Owner tries Bavarian's phone installer (ssh.bavarian-aa.uk) on their phone, adapter and ENET cable. No build
-   needed: if it reaches the car, the phone can get a working address; note the phone, Android version and adapter.
-   Then a throwaway test app: find car + SSH over USB Ethernet (owner's phone, owner's car).
-1. Core move into `source/installer/`; Go suite and Windows exe unchanged.
-2. Host interface + Android bridge.
-3. Android platform parts (Keystore, paths, Share, network binding).
-4. Release packaging (signed APK, SHA256SUMS, release notes text).
-5. Car test on the owner's phone.
+0. Done: the owner's phone reached the car with Bavarian's phone installer.
+1. Windows-only parts behind a small host interface; Go suite and Windows exe unchanged.
+2. Android bridge and library build.
+3. Android app shell; first car check = Find car + Connect from the real app (replaces the throwaway test app:
+   it needs the same tools and nearly the same code).
+4. Password, paths, Share; installs that survive leaving the app.
+5. Release packaging (signed APK, SHA256SUMS).
+6. Full car test on the owner's phone.
 
 ## Needs from the owner
 
