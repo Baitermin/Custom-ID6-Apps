@@ -136,6 +136,7 @@ h2 {
   display: none;
   position: absolute; left: 0; top: calc(100% + 4px);
   min-width: 200px;
+  width: max-content; max-width: calc(100vw - 16px); /* fit the longest item (large phone text) */
   background: var(--card);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-sm);

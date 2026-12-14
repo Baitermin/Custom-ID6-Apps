@@ -116,7 +116,15 @@ function wireMenus() {
     menu.querySelector(".menu-btn").onclick = (e) => {
       const wasOpen = menu.classList.contains("open");
       closeMenus();
-      if (!wasOpen) menu.classList.add("open");
+      if (!wasOpen) {
+        menu.classList.add("open");
+        // On a narrow (phone) screen, slide a menu left so it stays on the screen.
+        const drop = menu.querySelector(".menu-drop");
+        drop.style.left = "";
+        const r = drop.getBoundingClientRect();
+        const shift = Math.min(r.right - (document.documentElement.clientWidth - 8), r.left - 8);
+        if (shift > 0) drop.style.left = -shift + "px";
+      }
       e.stopPropagation();
     };
   }
