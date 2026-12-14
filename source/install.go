@@ -156,6 +156,29 @@ for id in $(lml get surfaces | sed -n 's/^- Surface \([0-9]*\) .*/\1/p'); do
 done
 echo
 `},
+	// Issue 29 (2026-12-14): what MTools' picture tool decides from (native/mtools/src/hero_path.h): the model,
+	// iDrive's brand, the car-picture entries of iDrive's picture lists (file and car codes only, not the rest of
+	// BMW's list) and whether each picture is there, plus MTools' own backups. Read-only.
+	{"carpic", "MTools car picture: model, iDrive's car picture list and backups", `echo '=== MTools car picture (read-only: model, brand, iDrive car picture list entries, MTools backups) ==='
+echo '-- car model (carplay.ini) --'
+grep '^Model=' /var/opt/conn/carplay/carplay.ini 2>/dev/null || echo '(no Model= line in /var/opt/conn/carplay/carplay.ini)'
+echo '-- HMI_BRAND of the running iDrive (00 = BMW) --'
+brand=$(pidin -p HmiMain3D env 2>/dev/null | grep 'HMI_BRAND=')
+echo "${brand:-(not found)}"
+for list in /fs/sda0/opt/hmi/ID5/data/ro/*/id6l/assetDB/resources.ptr; do
+    test -f "$list" || continue
+    echo "-- car pictures in $list (file and car codes only) --"
+    sed -n -e '/hero_myvehicle_[^"]*\/widget/,/^resourcebundle {/{' -e '/file:/p' -e '/value:/p' -e '/ariantFlag {/p' -e '}' "$list"
+    echo '-- are those pictures there? --'
+    for picture in $(sed -n 's/.*file: "\([^"]*hero_myvehicle_[^"]*\.png\)".*/\1/p' "$list"); do
+        if test -f "/fs/sda0/opt/hmi/ID5/data/ro/$picture"; then echo "present: $picture"; else echo "missing: $picture"; fi
+    done
+done
+echo '-- MTools picture backups and probation --'
+ls -l /var/opt/hmi/data/ID5/MTools-picture 2>&1
+cat /var/opt/hmi/data/ID5/MTools-picture/probation 2>/dev/null
+echo
+`},
 	{"system", "System, display and install state", `echo '=== uname ==='
 uname -a
 echo

@@ -244,6 +244,28 @@ done
 echo
 }
 
+section_carpic() {
+echo '=== MTools car picture (read-only: model, brand, iDrive car picture list entries, MTools backups) ==='
+echo '-- car model (carplay.ini) --'
+grep '^Model=' /var/opt/conn/carplay/carplay.ini 2>/dev/null || echo '(no Model= line in /var/opt/conn/carplay/carplay.ini)'
+echo '-- HMI_BRAND of the running iDrive (00 = BMW) --'
+brand=$(pidin -p HmiMain3D env 2>/dev/null | grep 'HMI_BRAND=')
+echo "${brand:-(not found)}"
+for list in /fs/sda0/opt/hmi/ID5/data/ro/*/id6l/assetDB/resources.ptr; do
+    test -f "$list" || continue
+    echo "-- car pictures in $list (file and car codes only) --"
+    sed -n -e '/hero_myvehicle_[^"]*\/widget/,/^resourcebundle {/{' -e '/file:/p' -e '/value:/p' -e '/ariantFlag {/p' -e '}' "$list"
+    echo '-- are those pictures there? --'
+    for picture in $(sed -n 's/.*file: "\([^"]*hero_myvehicle_[^"]*\.png\)".*/\1/p' "$list"); do
+        if test -f "/fs/sda0/opt/hmi/ID5/data/ro/$picture"; then echo "present: $picture"; else echo "missing: $picture"; fi
+    done
+done
+echo '-- MTools picture backups and probation --'
+ls -l /var/opt/hmi/data/ID5/MTools-picture 2>&1
+cat /var/opt/hmi/data/ID5/MTools-picture/probation 2>/dev/null
+echo
+}
+
 section_system() {
 echo '=== uname ==='
 uname -a
@@ -441,6 +463,7 @@ pass1() {
     run airplayrx
     run processes
     run carplaypic
+    run carpic
     run system
     run network
     run watchdog

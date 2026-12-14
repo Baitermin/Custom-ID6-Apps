@@ -12,7 +12,7 @@ import (
 // (savediag_test.go keeps them equal).
 
 // saveDiagPass1 reads the head unit only, the logs a few minutes can overwrite first.
-var saveDiagPass1 = []string{"syslog", "trace", "most", "airplayrx", "processes", "carplaypic", "system", "network",
+var saveDiagPass1 = []string{"syslog", "trace", "most", "airplayrx", "processes", "carplaypic", "carpic", "system", "network",
 	"watchdog", "deps", "mcodes", "mserviceapp", "tuneapps"}
 
 // saveDiagPass2 asks the car's modules; it never runs next to another of our workers.
