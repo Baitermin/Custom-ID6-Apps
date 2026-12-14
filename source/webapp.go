@@ -48,8 +48,10 @@ func (a *app) withCar(action func()) (ok bool) {
 	if !a.carBusy.TryLock() {
 		return false
 	}
+	a.w.carState(true)
 	go func() {
 		defer a.carBusy.Unlock()
+		defer a.w.carState(false)
 		action()
 	}()
 	return true

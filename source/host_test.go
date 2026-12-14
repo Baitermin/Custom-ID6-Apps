@@ -35,3 +35,16 @@ func TestAFullQueueKeepsTheNewestEvent(t *testing.T) {
 		t.Fatalf("newest event lost, last was %q", ev.Kind)
 	}
 }
+
+func TestCarStateIsReportedAroundACarAction(t *testing.T) {
+	q := newQueueHost()
+	a := &app{w: q}
+	done := make(chan struct{})
+	if !a.withCar(func() { close(done) }) {
+		t.Fatal("withCar refused")
+	}
+	<-done
+	if first, second := q.next().Kind, q.next().Kind; first != "busy" || second != "idle" {
+		t.Fatalf("got %q then %q, want busy then idle", first, second)
+	}
+}

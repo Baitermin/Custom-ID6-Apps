@@ -8,6 +8,8 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"strings"
+	"unicode/utf16"
 )
 
 // bindings are the nine functions the page calls as window.goX (web/app.js). Windows binds them to the WebView2
@@ -110,4 +112,23 @@ func openWithKey(key, sealed []byte) ([]byte, error) {
 		return nil, errors.New("saved password is damaged")
 	}
 	return gcm.Open(nil, sealed[:gcm.NonceSize()], sealed[gcm.NonceSize():], nil)
+}
+
+// asciiJSON escapes every non-ASCII character as \uXXXX (surrogate pairs above U+FFFF). JNI's NewStringUTF wants
+// "modified UTF-8", which mangles emoji and other 4-byte characters; plain ASCII JSON passes through unchanged.
+// Non-ASCII can only appear inside JSON strings, where \u escapes are valid.
+func asciiJSON(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		switch {
+		case r < 0x80:
+			b.WriteRune(r)
+		case r > 0xffff:
+			hi, lo := utf16.EncodeRune(r)
+			fmt.Fprintf(&b, `\u%04x\u%04x`, hi, lo)
+		default:
+			fmt.Fprintf(&b, `\u%04x`, r)
+		}
+	}
+	return b.String()
 }

@@ -97,3 +97,17 @@ func TestSealWithKeyRoundTripsAndRejectsAWrongKey(t *testing.T) {
 		t.Fatal("a wrong key opened it")
 	}
 }
+
+func TestASCIIJSONEscapesEverythingOutsideASCII(t *testing.T) {
+	in := `{"Text":"café 🚗"}`
+	out := asciiJSON(in)
+	for _, r := range out {
+		if r > 0x7f {
+			t.Fatalf("non-ASCII left in %q", out)
+		}
+	}
+	var a, b map[string]string
+	if json.Unmarshal([]byte(in), &a) != nil || json.Unmarshal([]byte(out), &b) != nil || a["Text"] != b["Text"] {
+		t.Fatalf("%q decodes differently from %q", out, in)
+	}
+}
