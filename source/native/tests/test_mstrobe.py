@@ -303,6 +303,21 @@ class MStrobeTest(unittest.TestCase):
         self.assertEqual(reqs[-1], bytes.fromhex("1001"))
         self.assertFalse([r for e, r in gw.requests if r[:3] == bytes.fromhex("2ed542")])   # no D542 here
 
+    def test_high_beam_test_on_a_bdc_uses_the_timed_high_beam_function(self):
+        # Issue 20 (G11/750Li): the BDC accepts the per-side 2F 45 01 03 high beam outputs but nothing lights;
+        # its D542 high beam function (0x05) does, both sides at once.
+        gw = Gateway(bdc_car())
+        result, _ = run_worker(gw.port, None, worker=UNGATED, extra=["--high-beam-test"])
+        gw.close()
+        self.assertEqual(result.stdout[:3], b"H#\x06")             # started, "both sides" step announced
+        self.assertEqual(result.stdout[-1:], b"D")
+        pulses = [r for e, r in gw.requests if e == 0x40 and r[:3] == bytes.fromhex("2ed542")]
+        self.assertEqual(len(pulses), 2)
+        self.assertTrue(all(r[4] == 0x05 and r[6] == 100 for r in pulses))   # high beam, 1 s
+        self.assertFalse([w for w in self.outputs(gw) if w[1]])              # no per-side output switched on
+        reqs = [r for e, r in gw.requests if e == 0x40]
+        self.assertEqual(reqs[-1], bytes.fromhex("1001"))
+
     def test_refused_high_beam_test_reports_the_code_and_switches_both_off(self):
         gw = Gateway(car(hb_nrc=0x7F))   # e.g. "not supported in this session"
         result, _ = run_worker(gw.port, None, worker=UNGATED, extra=["--high-beam-test"])
