@@ -52,6 +52,14 @@ func TestSaveDiagCoversEveryPullSectionButHashes(t *testing.T) {
 	}
 }
 
+func TestPullVehicleProbeNeverSubscribes(t *testing.T) {
+	for _, s := range diagSections {
+		if s.key == "vehicle" && strings.Contains(s.script, "--subscribe") {
+			t.Fatal("Pull diagnostics sends the 05.00 Notification Set (--subscribe), which rebooted M cars (issue 24)")
+		}
+	}
+}
+
 func TestSaveDiagNeverSubscribes(t *testing.T) {
 	script := saveDiagScript(diagSections, saveDiagWorkers())
 	if strings.Contains(script, "--subscribe") {

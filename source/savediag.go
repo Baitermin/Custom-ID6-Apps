@@ -181,11 +181,6 @@ func saveDiagScript(sections []diagSection, workers []string) string {
 			if !ok {
 				continue
 			}
-			if k == "vehicle" {
-				// Listen-only: the Notification Set rebooted M cars (issue 24).
-				script = strings.ReplaceAll(script, " --subscribe", "")
-				script = strings.ReplaceAll(script, "listen, then Get + Notification, then clear", "listen only: the snapshot never subscribes")
-			}
 			b.WriteString("\nsection_" + k + "() {\n" + script + "}\n")
 			calls = append(calls, "    run "+k)
 		}

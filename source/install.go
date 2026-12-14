@@ -466,10 +466,10 @@ fi
 echo
 `},
 	// The Vehicle data the V850 copies from CAN onto MOST (05.00.621 speed, 05.00.CD0 probably engine speed, ...;
-	// owner's findings 2026-11-20). mstrobe-qnx --vehicle-probe: 15 s listening (nothing sent on MOST), then
-	// 8 Gets + a Notification Set, 15 s, and the Notification cleared. Engine speed is read over OBD once a
+	// owner's findings 2026-11-20). mstrobe-qnx --vehicle-probe: 15 s listening only (nothing sent on MOST).
+	// Never --subscribe: its Notification Set rebooted an M car (issue 24). Engine speed is read over OBD once a
 	// second for comparison. The DSI client's guard keeps every other request and message from being sent.
-	{"vehicle", "MOST vehicle data probe (engine running, rev it gently; about 40 s)", `echo '=== MOST vehicle data probe (FBlock 05.00 from the V850; listen, then Get + Notification, then clear) ==='
+	{"vehicle", "MOST vehicle data probe (engine running, rev it gently; about 20 s)", `echo '=== MOST vehicle data probe (FBlock 05.00 from the V850; listen only) ==='
 dir="` + root + `/Plugins/MStrobe"
 worker="$dir/mstrobe-qnx"
 gateway=$(cat "$dir/gateway-ip.txt" 2>/dev/null)
@@ -479,7 +479,7 @@ else
     echo "gateway: ${gateway:-none (the probe runs without the OBD comparison)}"
     if test -n "$gateway"; then set -- --host "$gateway"; else set --; fi
     # The DSI library's dependencies live in /opt/sys/lib, which the SSH shell lacks (see the lighting section).
-    LD_LIBRARY_PATH=/lib:/usr/lib:/boot/lib:/opt/sys/lib "$worker" "$@" --vehicle-probe --subscribe 2>&1
+    LD_LIBRARY_PATH=/lib:/usr/lib:/boot/lib:/opt/sys/lib "$worker" "$@" --vehicle-probe 2>&1
     echo "(probe exit status $?)"
 fi
 echo

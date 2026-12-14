@@ -532,7 +532,7 @@ echo
 }
 
 section_vehicle() {
-echo '=== MOST vehicle data probe (FBlock 05.00 from the V850; listen only: the snapshot never subscribes) ==='
+echo '=== MOST vehicle data probe (FBlock 05.00 from the V850; listen only) ==='
 dir="/var/opt/hmi/data/ID5/Plugins/MStrobe"
 worker="$dir/mstrobe-qnx"
 gateway=$(cat "$dir/gateway-ip.txt" 2>/dev/null)
