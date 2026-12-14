@@ -268,8 +268,10 @@ func (a *app) doAction(action string, in actionInput) (string, error) {
 		return errCode, nil
 	}
 	started := a.withCar(func() {
-		if action == "install" {
-			a.recheckApps()
+		if action == "install" && !a.recheckApps() {
+			a.emit(action, inspection{Result: "Nothing was installed: the downloaded apps failed their check. " +
+				"Get them again with File > Check for app updates."})
+			return
 		}
 		result := doVehicleAction(action, vin, in.Remount)
 		a.emit(action, result)

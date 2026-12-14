@@ -89,3 +89,30 @@ func TestThePhoneNamesTheDiagnosticsCopyInDownloads(t *testing.T) {
 		t.Fatalf("phone: %q", got)
 	}
 }
+
+// The phone has no built-in apps to fall back on: downloaded apps that fail their re-check before an install leave
+// it with no apps (the install stops, the user is told to get them again), instead of installing from nothing.
+func TestOnThePhoneAFailedRecheckLeavesNoApps(t *testing.T) {
+	noBuiltInApps(t, "v1.9.0")
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv("APPDATA", t.TempDir())
+	oldBundled := bundled // the recheck swaps the app files every install test uses
+	t.Cleanup(func() { bundled = oldBundled })
+	a := &app{w: newQueueHost()}
+	a.apps.version, a.apps.downloaded = "v1.9.0", true // the stored files are gone (damaged)
+	if a.recheckApps() {
+		t.Fatal("recheck passed with no stored apps")
+	}
+	if a.hasApps() {
+		t.Fatal("still says it has apps")
+	}
+}
+
+// The phone has no built-in version to switch back to: an empty choice is refused, not downloaded.
+func TestOnThePhoneAnEmptyVersionIsRefused(t *testing.T) {
+	noBuiltInApps(t, "v1.9.0")
+	a := &app{w: newQueueHost()}
+	if code, _ := a.useAppVersion(""); code != "err_bad_version" {
+		t.Fatalf("code = %q", code)
+	}
+}

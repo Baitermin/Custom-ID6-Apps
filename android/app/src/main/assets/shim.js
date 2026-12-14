@@ -7,7 +7,11 @@
     window[name] = function () {
       var args = Array.prototype.slice.call(arguments);
       return new Promise(function (resolve, reject) {
-        var answer = JSON.parse(ID6Native.call(name, JSON.stringify(args)));
+        // Plain ASCII only: the JNI side reads Java's modified UTF-8, which would garble é or emoji in a password.
+        var json = JSON.stringify(args).replace(/[\u0080-\uffff]/g, function (c) {
+          return "\\u" + ("000" + c.charCodeAt(0).toString(16)).slice(-4);
+        });
+        var answer = JSON.parse(ID6Native.call(name, json));
         if ("error" in answer) reject(answer.error); else resolve(answer.result);
       });
     };

@@ -52,19 +52,25 @@ func (a *app) hasApps() bool {
 }
 
 // recheckApps runs before an install: a downloaded pack is checked again, and if a file changed on disk since,
-// the built-in apps are used instead. Called inside withCar.
-func (a *app) recheckApps() {
+// the built-in apps are used instead. The phone has none: it is left with no apps and answers false (no install).
+// Called inside withCar.
+func (a *app) recheckApps() bool {
 	a.apps.mu.Lock()
 	defer a.apps.mu.Unlock()
 	if !a.apps.downloaded {
-		return
+		return true
 	}
 	if _, _, err := loadStoredPack(packDir()); err != nil {
 		bundled = embeddedPayload
+		if !carriesApps {
+			a.apps.version, a.apps.downloaded = "", false
+			return false
+		}
 		setAppList(builtInApps)
 		a.apps.version, a.apps.downloaded = builtInVersion(), false
 		a.emit("progress", map[string]string{"Text": "The downloaded apps failed their check; installing the built-in apps."})
 	}
+	return true
 }
 
 func (a *app) checkApps(manual bool) (string, error) {
@@ -102,7 +108,8 @@ func (a *app) appVersions() (string, error) {
 // apps; any other is downloaded from that release (kept even if older: going back). Runs as a car action
 // (withCar), so no install reads the app files while they are swapped. Answers with event "appsdone".
 func (a *app) useAppVersion(version string) (string, error) {
-	if version != "" && !packVersionName.MatchString(version) {
+	// The phone has no built-in apps, so "" (the built-in version) is not a choice there.
+	if (version != "" || !carriesApps) && !packVersionName.MatchString(version) {
 		return "err_bad_version", nil
 	}
 	started := a.withCar(func() {

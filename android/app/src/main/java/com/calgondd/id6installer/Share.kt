@@ -32,9 +32,11 @@ object Share {
             put(MediaStore.Downloads.MIME_TYPE, "application/zip")
             put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
         }
-        context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)?.let { uri ->
+        val copied = context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)?.let { uri ->
             context.contentResolver.openOutputStream(uri)?.use { out -> zip.inputStream().use { it.copyTo(out) } }
-        }
+        } != null
+        // The user can't reach the app's own copy, so once the Downloads copy is safe it only takes up space.
+        if (copied) folder.deleteRecursively()
         return zip
     }
 
