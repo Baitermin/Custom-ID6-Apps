@@ -18,7 +18,6 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.webkit.WebViewAssetLoader
-import org.json.JSONObject
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
@@ -57,7 +56,8 @@ class MainActivity : Activity() {
         share = Button(this).apply {
             text = "Share diagnostics"
             visibility = View.GONE
-            setOnClickListener { visibility = View.GONE; Share.lastDiagnostics(this@MainActivity) }
+            // Stays until the next car action, so backing out of the Share sheet doesn't lose it.
+            setOnClickListener { EventPump.diagnosticsZip?.let { Share.send(this@MainActivity, it) } }
         }
         setContentView(FrameLayout(this).apply {
             addView(web)
@@ -93,9 +93,7 @@ class MainActivity : Activity() {
             }
             else -> runOnUiThread {
                 web.evaluateJavascript(Events.pageJs(kind, payloadJson), null)
-                if (kind == "diagnostics" && runCatching { JSONObject(payloadJson).optString("Error") }.getOrNull() == "") {
-                    share.visibility = View.VISIBLE
-                }
+                if (kind == "diagnostics" && EventPump.diagnosticsZip != null) share.visibility = View.VISIBLE
             }
         }
     }

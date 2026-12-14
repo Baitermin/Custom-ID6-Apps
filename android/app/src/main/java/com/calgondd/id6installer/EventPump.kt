@@ -11,6 +11,9 @@ object EventPump {
     /** A car action is running (between the installer's "busy" and "idle"). */
     @Volatile var busy = false
         private set
+    /** The zip of the last successful diagnostics pull, also copied to Downloads (Share.kt). */
+    @Volatile var diagnosticsZip: java.io.File? = null
+        private set
     private var started = false
 
     @Synchronized fun start(context: Context) {
@@ -25,6 +28,9 @@ object EventPump {
                 when (kind) {
                     "busy" -> { busy = true; app.startForegroundService(Intent(app, CarActionService::class.java)) }
                     "idle" -> { busy = false; app.stopService(Intent(app, CarActionService::class.java)) }
+                    "diagnostics" -> if (runCatching { JSONObject(payload).optString("Error") }.getOrNull() == "") {
+                        diagnosticsZip = runCatching { Share.saveLastDiagnostics(app) }.getOrNull()
+                    }
                 }
                 screen?.onInstallerEvent(kind, payload)
             }

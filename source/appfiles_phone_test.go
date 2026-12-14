@@ -74,3 +74,18 @@ func TestEveryLanguageHasThePhoneAppLines(t *testing.T) {
 		}
 	}
 }
+
+// On the phone the diagnostics folder is in the app's private storage, which the user can't browse: the message
+// names the copy in Downloads instead.
+func TestThePhoneNamesTheDiagnosticsCopyInDownloads(t *testing.T) {
+	dir := filepath.Join("x", "Desktop", "ID6-App-Installer-diagnostics-2026-12-14_18-00-00")
+	if got := diagnosticsSavedWhere(dir); got != dir {
+		t.Fatalf("PC: %q", got)
+	}
+	old := phoneDiagnosticsInDownloads
+	phoneDiagnosticsInDownloads = true
+	defer func() { phoneDiagnosticsInDownloads = old }()
+	if got := diagnosticsSavedWhere(dir); got != "your Downloads folder as ID6-App-Installer-diagnostics-2026-12-14_18-00-00.zip" {
+		t.Fatalf("phone: %q", got)
+	}
+}

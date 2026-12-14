@@ -331,13 +331,15 @@ const diagnosticsWindowLimit = 60000
 
 // windowReport is the summary plus as much of the report as fits, cut at a line break.
 func windowReport(summary, report string) string {
+	// The summary's first line ("Saved to ...") is repeated last: the text box ends scrolled to the bottom.
+	where := strings.SplitN(summary, "\n", 2)[0]
 	if len(report) <= diagnosticsWindowLimit {
-		return summary + "\n\n" + report
+		return summary + "\n\n" + report + "\n\n" + where
 	}
 	cut := strings.LastIndex(report[:diagnosticsWindowLimit], "\n")
 	if cut < 0 {
 		cut = diagnosticsWindowLimit
 	}
-	return fmt.Sprintf("%s\n\n%s\n\n... (%d more characters not shown here: the full report is report.txt in the folder above)",
-		summary, report[:cut], len(report)-cut)
+	return fmt.Sprintf("%s\n\n%s\n\n... (%d more characters not shown here: the full report is report.txt in the folder above)\n\n%s",
+		summary, report[:cut], len(report)-cut, where)
 }
