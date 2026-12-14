@@ -24,11 +24,10 @@ import (
 	"strings"
 	"sync"
 
-	webview2 "github.com/jchv/go-webview2"
 )
 
 type app struct {
-	w webview2.WebView
+	w uiHost
 	// carBusy single-flights every action that opens an SSH session to the
 	// head unit (connect/doAction/pullDiagnostics). The JS side already sets
 	// a "busy" flag to stop a second click, but that only guards the one
@@ -60,17 +59,11 @@ func (a *app) withCar(action func()) (ok bool) {
 // Safe to call from any goroutine - it hops onto the UI thread itself.
 func (a *app) emit(kind string, payload interface{}) {
 	logActionEvent(kind, payload)
-	kindJSON, err := json.Marshal(kind)
-	if err != nil {
-		return
-	}
 	payloadJSON, err := json.Marshal(payload)
 	if err != nil {
 		payloadJSON, _ = json.Marshal(fmt.Sprintf("%v", payload))
 	}
-	a.w.Dispatch(func() {
-		a.w.Eval(fmt.Sprintf("window.__ipcEvent(%s, %s)", string(kindJSON), string(payloadJSON)))
-	})
+	a.w.send(kind, payloadJSON)
 }
 
 // ---- bootstrap: everything the page needs to render its first frame ----
@@ -140,10 +133,7 @@ func (a *app) clearRemembered() (bool, error) {
 }
 
 func (a *app) quit() (bool, error) {
-	// Dispatch: Terminate stops Run()'s loop, but doing it from inside this
-	// same synchronous bound call would tear down the window before the
-	// call's own JSON response could be delivered back to the page.
-	a.w.Dispatch(func() { a.w.Terminate() })
+	a.w.quit()
 	return true, nil
 }
 

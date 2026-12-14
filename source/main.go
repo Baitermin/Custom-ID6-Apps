@@ -1,7 +1,10 @@
+//go:build windows
+
 package main
 
 import (
 	"embed"
+	"encoding/json"
 	"fmt"
 	"io/fs"
 	"net"
@@ -71,7 +74,7 @@ func main() {
 	// outright.
 	w.SetSize(480, 600, webview2.HintMin)
 
-	a := &app{w: w}
+	a := &app{w: webviewHost{w}}
 	bind := func(name string, f interface{}) {
 		if err := w.Bind(name, f); err != nil {
 			fmt.Fprintln(os.Stderr, "bind", name, err)
@@ -90,3 +93,18 @@ func main() {
 	w.Navigate(url + "/index.html")
 	w.Run()
 }
+
+// webviewHost shows page events in the WebView2 window.
+type webviewHost struct{ w webview2.WebView }
+
+func (h webviewHost) send(kind string, payloadJSON []byte) {
+	kindJSON, _ := json.Marshal(kind)
+	h.w.Dispatch(func() {
+		h.w.Eval(fmt.Sprintf("window.__ipcEvent(%s, %s)", string(kindJSON), string(payloadJSON)))
+	})
+}
+
+// Dispatch: Terminate stops Run()'s loop, but doing it from inside the same synchronous bound call would tear
+// down the window before the call's own JSON response could be delivered back to the page.
+func (h webviewHost) quit()       { h.w.Dispatch(func() { h.w.Terminate() }) }
+func (webviewHost) carState(bool) {}
