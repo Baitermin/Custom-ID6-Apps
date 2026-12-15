@@ -1173,11 +1173,11 @@ func inspect(r remoteRunner, in vehicleInput, gatewayCheck func(string, string) 
 	}
 	hu, err := gatewayCheck(in.Local, in.Gateway)
 	if err != nil {
-		result.Result = "Could not reach the diagnostic gateway on port 6801. Check the gateway IP and ENET connection."
+		result.Result = "Could not reach the diagnostic gateway on port 6801. Check the gateway IP and the ENET cable or Wi-Fi connection."
 		return result
 	}
 	if hu != "" && hu != in.Head {
-		result.Result = "The gateway reports a different head unit IP. Check the ENET connection."
+		result.Result = "The gateway reports a different head unit IP. Check the ENET cable or Wi-Fi connection."
 		return result
 	}
 	if _, err := r.run(writableCheck, nil, 128); err != nil {

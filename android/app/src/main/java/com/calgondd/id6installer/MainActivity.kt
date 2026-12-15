@@ -48,7 +48,7 @@ class MainActivity : Activity() {
         // still gets the action's result, so on "idle" the cover just goes (no reload, which would wipe the result).
         EventPump.screen = this // before reading busy, so an "idle" from now on reaches this screen
         cover = TextView(this).apply {
-            text = "Still working on your car…\nKeep the cable connected."
+            text = "Still working on your car…\nKeep the cable or Wi-Fi adapter connected."
             textSize = 20f
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)

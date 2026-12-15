@@ -91,7 +91,7 @@ func discover() ([]endpoint, error) {
 		return results[i].Gateway < results[j].Gateway
 	})
 	if len(results) == 0 {
-		return nil, errors.New("no ENET gateway replied; use manual IPs or check your cable, ignition and firewall")
+		return nil, errors.New("no ENET gateway replied; use manual IPs or check your cable or Wi-Fi adapter, ignition and firewall")
 	}
 	return results, nil
 }

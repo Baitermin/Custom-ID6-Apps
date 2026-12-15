@@ -23,7 +23,7 @@ class CarActionService : Service() {
         val note = Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_upload)
             .setContentTitle("Working on your car")
-            .setContentText("Keep the cable connected")
+            .setContentText("Keep the cable or Wi-Fi adapter connected")
             .setContentIntent(open)
             .setOngoing(true)
             .build()

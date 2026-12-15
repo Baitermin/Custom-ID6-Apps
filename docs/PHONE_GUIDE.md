@@ -129,7 +129,7 @@ If a cable and a Wi-Fi adapter are both connected, our app uses the cable.
 | No green dot at **Internet** | Turn on mobile data. |
 | Bavarian can't find the car | With a cable: turn Wi-Fi off, keep mobile data on, and tap **Enable** again. |
 | **No 169.254.x.x network adapter found** | Check the cable. With a Wi-Fi adapter, check your phone is on its Wi-Fi and has an address starting 169.254. |
-| **No ENET gateway replied** | Check the cable and the ignition, then tap **Find car** again. |
+| **The car did not reply**, or **no ENET gateway replied** | Check the cable or Wi-Fi adapter and the ignition, then tap **Find car** again. |
 | **Get the apps first** | You skipped the download. Tap **File**, then **Check for app updates**, then **Download**. |
 | Connection refused or timed out | The car has locked itself again, usually because iDrive restarted. Repeat step 4. |
 | Wrong address, or iDrive's files are not there | Change **Head unit SSH IP** to **169.254.199.119**. |
