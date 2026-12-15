@@ -124,6 +124,7 @@ h2 {
 }
 .apps-bar[hidden] { display: none; }
 .brand { display: flex; flex-direction: column; margin-right: 18px; line-height: 1.1; }
+.brand-logo { width: 34px; height: 34px; border-radius: 8px; margin-right: 10px; flex: none; }
 .brand-title { font-weight: 700; font-size: 13px; }
 .brand-sub { font-size: 10.5px; color: var(--text-faint); }
 .menu { position: relative; }
