@@ -47,6 +47,8 @@ const el = (id) => document.getElementById(id);
 // ---------------- i18n ----------------
 
 function t(key, vars) {
+  // The Android app (it has ID6Native) has its own wording where the usual one speaks of a PC.
+  if (window.ID6Native && (key + "Phone") in state.fallbackStrings) key += "Phone";
   let s = state.strings[key];
   if (s === undefined) s = state.fallbackStrings[key];
   if (s === undefined) return key;
