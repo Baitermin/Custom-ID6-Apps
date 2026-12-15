@@ -4,7 +4,7 @@ Native apps for the BMW **NBT Evo ID6** head unit, plus a Windows installer and 
 app that put them on the car over an ENET cable or a Wi-Fi ENET adapter (Wi-Fi is not tested on a car yet). The apps
 appear in iDrive under **My Vehicle** and run full-screen on the iDrive display.
 
-**Find me here:** [linktr.ee/CalgonDD](https://linktr.ee/CalgonDD) for my TikTok, Instagram and other projects, and to support me, only if you want to.
+**Find me here:** https://linktr.ee/CalgonDD
 
 > **Tested cars:** all of these apps have only been tested on an F22 M240i with iDrive version `NBTevo_V20153I`
 > and an F22 M235i with `NBTevo_N18092L`. If any app does not work, or the head unit goes black and restarts, open the
