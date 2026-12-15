@@ -15,6 +15,9 @@ another. Do the steps in order and don't skip any.
 
 ## Part 1: At home
 
+Neither app is on the Google Play Store, so you download both directly. If the
+ Bavarian app goes on the Play Store, we'll look at putting ours there too.
+
 ### 1. Get the Bavarian SSH app
 
 This free app unlocks the car so ours can get in. It isn't made by us.
