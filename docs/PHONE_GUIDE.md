@@ -49,6 +49,7 @@ It's free. If someone charged you for it, you were scammed.
 2. Switch the **ignition on**: press Start **without** touching the brake. Wait until iDrive has fully started.
 3. Find the **OBD port**. It's under the dashboard on the driver's side, near your knees.
 4. Plug the ENET cable into the OBD port, the other end into the adapter, and the adapter into your phone.
+   With a Wi-Fi adapter, follow [Using a Wi-Fi adapter](#using-a-wi-fi-adapter) instead.
 5. Leave mobile data or Wi-Fi **on**.
 
 ### 4. Unlock the car with the Bavarian app
@@ -76,7 +77,7 @@ The log in the Bavarian app shows your car's VIN. Cover it before you post a scr
 
 ### 5. Find the car with our app
 
-1. Open **ID6 App Installer**. Leave the cable plugged in.
+1. Open **ID6 App Installer**. Leave the cable plugged in (or stay on the adapter's Wi-Fi).
 2. Tap **Find car**. The boxes fill in by themselves.
 3. Look at **Head unit SSH IP**. It should say **169.254.199.119**. If it ends in **.99**, change it to
    **169.254.199.119**.
@@ -108,13 +109,17 @@ Unplug the cable. Your apps are in iDrive under **My Vehicle**.
 
 **Nobody has tested this on a car yet.** A cable is the safer choice.
 
-1. Plug the adapter into the OBD port and join its Wi-Fi network on your phone. If Android says it has no internet,
-   choose to stay connected. Keep mobile data on.
-2. In Android's Wi-Fi settings, look at your phone's IP address on that network. It must start with **169.254**.
-3. If it starts with something else, such as 192.168, our app won't use it. Some adapters can be changed to 169.254
-   on their settings page: check the adapter's instructions.
-4. Then follow the steps above from part 2. Our app uses the cable if both are connected. Stay next to the car and
-   don't leave the adapter's Wi-Fi during an install.
+1. Download everything in part 1 first, at home.
+2. In the car, do step 3, but plug the Wi-Fi adapter into the OBD port instead of the cable.
+3. Turn **mobile data on**, then join the adapter's Wi-Fi network on your phone. If Android says it has no internet,
+   choose to stay connected. The Bavarian app then gets its internet from mobile data.
+4. In Android's Wi-Fi settings, look at your phone's IP address on that network. It must start with **169.254**. If it
+   starts with something else, such as 192.168, our app won't use it. Some adapters can be changed to 169.254 on their
+   settings page: check the adapter's instructions.
+5. Do steps 4 to 6 as normal. If the Bavarian app can't find the car over Wi-Fi, use a cable.
+6. Stay next to the car and stay on the adapter's Wi-Fi until the install has finished. Then unplug the adapter.
+
+If a cable and a Wi-Fi adapter are both connected, our app uses the cable.
 
 ## It didn't work
 
@@ -122,7 +127,8 @@ Unplug the cable. Your apps are in iDrive under **My Vehicle**.
 | --- | --- |
 | No green dot at **Ethernet** | Push both ends of the cable and the adapter in firmly. Check the ignition is on, then wait a minute. |
 | No green dot at **Internet** | Turn on mobile data. |
-| Bavarian can't find the car | Turn Wi-Fi off, keep mobile data on, and tap **Enable** again. |
+| Bavarian can't find the car | With a cable: turn Wi-Fi off, keep mobile data on, and tap **Enable** again. |
+| **No 169.254.x.x network adapter found** | Check the cable. With a Wi-Fi adapter, check your phone is on its Wi-Fi and has an address starting 169.254. |
 | **No ENET gateway replied** | Check the cable and the ignition, then tap **Find car** again. |
 | **Get the apps first** | You skipped the download. Tap **File**, then **Check for app updates**, then **Download**. |
 | Connection refused or timed out | The car has locked itself again, usually because iDrive restarted. Repeat step 4. |

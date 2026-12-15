@@ -9,7 +9,7 @@
   "menuLanguage": "Idioma",
   "sectionConnect": "Ligar via ENET",
   "connectHint": "Estacione o carro, ligue o iDrive e conecte o seu computador diretamente à porta OBD com um cabo ENET. Ative o SSH temporário com uma ferramenta para o seu firmware exato.",
-  "connectHintPhone": "Estacione o carro, ligue o iDrive e conecte o seu telemóvel diretamente à porta OBD com um cabo ENET e um adaptador USB Ethernet. Ative o SSH temporário com uma ferramenta para o seu firmware exato.",
+  "connectHintPhone": "Estacione o carro, ligue o iDrive e conecte o seu telemóvel diretamente à porta OBD com um cabo ENET e um adaptador USB Ethernet. Ative o SSH temporário com uma ferramenta para o seu firmware exato. Um adaptador ENET Wi-Fi configurado com endereços 169.254 também deverá funcionar, mas não foi testado num carro.",
   "findCar": "Localizar carro",
   "labelGateway": "Gateway detetado",
   "labelHeadIp": "IP SSH da unidade central",

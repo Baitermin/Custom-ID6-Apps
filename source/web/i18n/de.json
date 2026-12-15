@@ -9,7 +9,7 @@
   "menuLanguage": "Sprache",
   "sectionConnect": "Über ENET verbinden",
   "connectHint": "Fahrzeug parken, iDrive einschalten und den Computer mit einem ENET-Kabel direkt an den OBD-Anschluss anschließen. Temporäres SSH mit einem zu Ihrer genauen Firmware passenden Tool aktivieren.",
-  "connectHintPhone": "Fahrzeug parken, iDrive einschalten und das Handy mit einem ENET-Kabel und einem USB-Ethernet-Adapter direkt an den OBD-Anschluss anschließen. Temporäres SSH mit einem zu Ihrer genauen Firmware passenden Tool aktivieren.",
+  "connectHintPhone": "Fahrzeug parken, iDrive einschalten und das Handy mit einem ENET-Kabel und einem USB-Ethernet-Adapter direkt an den OBD-Anschluss anschließen. Temporäres SSH mit einem zu Ihrer genauen Firmware passenden Tool aktivieren. Ein WLAN-ENET-Adapter mit 169.254-Adressen sollte auch funktionieren, wurde aber noch nicht an einem Auto getestet.",
   "findCar": "Fahrzeug suchen",
   "labelGateway": "Erkanntes Gateway",
   "labelHeadIp": "SSH-IP des Kopfgeräts",

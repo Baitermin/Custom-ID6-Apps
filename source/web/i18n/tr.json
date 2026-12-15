@@ -9,7 +9,7 @@
   "menuLanguage": "Dil",
   "sectionConnect": "ENET üzerinden bağlanma",
   "connectHint": "Aracı park edin, iDrive'ı açın ve bilgisayarınızı bir ENET kablosuyla doğrudan OBD portuna bağlayın. Tam firmware sürümünüze uygun bir araçla geçici SSH'ı etkinleştirin.",
-  "connectHintPhone": "Aracı park edin, iDrive'ı açın ve telefonunuzu bir ENET kablosu ve USB Ethernet adaptörüyle doğrudan OBD portuna bağlayın. Tam firmware sürümünüze uygun bir araçla geçici SSH'ı etkinleştirin.",
+  "connectHintPhone": "Aracı park edin, iDrive'ı açın ve telefonunuzu bir ENET kablosu ve USB Ethernet adaptörüyle doğrudan OBD portuna bağlayın. Tam firmware sürümünüze uygun bir araçla geçici SSH'ı etkinleştirin. 169.254 adreslerine ayarlı bir Wi-Fi ENET adaptörü de çalışmalıdır, ancak bir araçta test edilmedi.",
   "findCar": "Aracı bul",
   "labelGateway": "Algılanan geçit",
   "labelHeadIp": "Ana ünitenin SSH IP'si",
