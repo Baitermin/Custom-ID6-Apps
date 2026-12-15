@@ -9,6 +9,8 @@ import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.view.WindowInsets
+import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -61,6 +63,17 @@ class MainActivity : Activity() {
             setOnClickListener { EventPump.diagnosticsZip?.let { Share.send(this@MainActivity, it) } }
         }
         setContentView(FrameLayout(this).apply {
+            // Android 15+ draws apps under the clock, camera hole, buttons and keyboard: keep everything clear of them.
+            if (Build.VERSION.SDK_INT >= 35) {
+                window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+                setBackgroundColor(Color.rgb(20, 22, 28))
+                setOnApplyWindowInsetsListener { v, insets ->
+                    val edge = insets.getInsets(
+                        WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
+                    v.setPadding(edge.left, edge.top, edge.right, edge.bottom)
+                    WindowInsets.CONSUMED
+                }
+            }
             addView(web)
             addView(cover, FrameLayout.LayoutParams(-1, -1))
             addView(share, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = 48 })

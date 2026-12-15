@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """build_release.py --apk: the phone app goes into the release folder and SHA256SUMS.json."""
 import hashlib
+import struct
 import sys
 import tempfile
 import unittest
@@ -30,6 +31,23 @@ class AndroidReleaseTagTest(unittest.TestCase):
         self.assertTrue(build_android_release.tag_ok("v1.9.0"))
         for tag in ("v1.9.0-beta.1", "1.9.0", "v1.9", ""):
             self.assertFalse(build_android_release.tag_ok(tag), tag)
+
+
+class PageSizeTest(unittest.TestCase):
+    """Phones with 16 KB memory pages (Android 15+) refuse a library whose parts are aligned to less."""
+
+    @staticmethod
+    def elf(align):
+        head = bytearray(64)
+        head[:6] = b"\x7fELF\x02\x01"
+        struct.pack_into("<Q", head, 32, 64)        # program headers start
+        struct.pack_into("<HH", head, 54, 56, 1)    # their size and count
+        return bytes(head) + struct.pack("<IIQQQQQQ", 1, 5, 0, 0, 0, 0, 0, align)
+
+    def test_4k_alignment_is_refused_and_16k_accepted(self):
+        import build_android_lib
+        self.assertFalse(build_android_lib.fits_16k_pages(self.elf(0x1000)))
+        self.assertTrue(build_android_lib.fits_16k_pages(self.elf(0x4000)))
 
 
 if __name__ == "__main__":
