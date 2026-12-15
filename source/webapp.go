@@ -94,7 +94,8 @@ type bootstrapData struct {
 }
 
 func (a *app) bootstrap() (bootstrapData, error) {
-	data := bootstrapData{Theme: "dark"}
+	// #50: the main processor is 169.254.199.119 on every car seen so far; people mistyped it (.199.199, .99).
+	data := bootstrapData{Theme: "dark", Head: "169.254.199.119"}
 	if saved, ok := loadSavedConnection(); ok {
 		if saved.Theme != "" {
 			data.Theme = saved.Theme
@@ -102,7 +103,9 @@ func (a *app) bootstrap() (bootstrapData, error) {
 		data.Language = saved.Language
 		if saved.Remembered {
 			data.Remembered = true
-			data.Head = saved.Head
+			if saved.Head != "" {
+				data.Head = saved.Head
+			}
 			data.Gateway = saved.Gateway
 			data.Version = saved.Version
 			data.Password = decryptSavedPassword(saved)
