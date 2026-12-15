@@ -82,7 +82,7 @@ The log in the Bavarian app shows your car's VIN. Cover it before you post a scr
 
 ![The install part of our app](screenshots/phone/app-3-install.png)
 
-1. Type the **Root SSH password** for your head unit.
+1. Type the **Root SSH password**. This is the one your unlock tool (the Bavarian app) gives you.
 2. Type your **iDrive version** exactly as iDrive shows it, for example `NBTevo_N18092I`. It ends in a
    **letter**: the last character is usually a capital **I** (as in India), not the number 1.
 3. Pick your **screen size**. Most cars are **1280 × 480**. Wide screens, such as the 7 Series (G12) and the
