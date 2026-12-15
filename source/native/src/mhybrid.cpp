@@ -448,6 +448,17 @@ class MHybrid : public bmw::PluginApp {
         cdsRegistered_ = true;
     }
 
+    // The app's preview in the iDrive list (state 196): the full-screen program starts hidden while the knob rests
+    // on the app, so opening it only has to show the picture (2026-12-15, src/dash_ctl.h preview()).
+    bool previewVisibility(const bmw::Parcel& event) {
+        HmiTraceCall scope("MHybrid","preview",this,0);
+        bool shown;
+        if (!event.readBool(shown)) return true;
+        trace_event("MHybrid",shown ? "preview_shown" : "preview_hidden");
+        dash_.preview(shown);
+        if (dash_.available()) ensureTick(kDashTickMs);
+        return true;
+    }
     void ensureTick(unsigned delay = kTickMs) {
         if (tickRunning_) return;
         tickRunning_ = true;
@@ -560,6 +571,7 @@ public:
         action.m_exec = &Action::execImpl<MHybrid, &MHybrid::pageFocus<id> >; addHandler(id, 1u, action);
         MHYB_PAGE(100u) MHYB_PAGE(101u) MHYB_PAGE(102u)
 #undef MHYB_PAGE
+        action.m_exec=&Action::execImpl<MHybrid,&MHybrid::previewVisibility>; addHandler(196u,11u,action);
         addKnobs(action, Place<0u>());
         const bool fullscreen = dash_.init(this, kDash);
         trace_event("MHybrid", fullscreen ? "build fullscreen=1" : "build fullscreen=0 (nothing is drawn)");

@@ -1099,6 +1099,17 @@ class MService : public bmw::PluginApp {
         trace_event("MService","cds_registered gear pdc graphicalContext");
     }
 
+    // The app's preview in the iDrive list (state 196): the full-screen program starts hidden while the knob rests
+    // on the app, so opening it only has to show the picture (2026-12-15, src/dash_ctl.h preview()).
+    bool previewVisibility(const bmw::Parcel& event) {
+        HmiTraceCall scope("MService","preview",this,0);
+        bool shown;
+        if (!event.readBool(shown)) return true;
+        trace_event("MService",shown ? "preview_shown" : "preview_hidden");
+        dash_.preview(shown);
+        if (dash_.available()) ensureTick(kDashTickMs);
+        return true;
+    }
     void ensureTick(unsigned delay=kTickMs) {
         if (tickRunning_) return;
         tickRunning_=true;
@@ -1215,6 +1226,7 @@ public:
         action.m_exec=&Action::execImpl<MService,&MService::pageFocus<id> >; addHandler(id,1u,action);
         MS_PAGE(100u) MS_PAGE(101u) MS_PAGE(102u) MS_PAGE(103u) MS_PAGE(105u) MS_PAGE(106u) MS_PAGE(107u) MS_PAGE(108u) MS_PAGE(109u) MS_PAGE(110u)
 #undef MS_PAGE
+        action.m_exec=&Action::execImpl<MService,&MService::previewVisibility>; addHandler(196u,11u,action);
         addKnobs(action,Place<0u>());
         const bool fullscreen=dash_.init(this,kDash);
         trace_event("MService",fullscreen ? "build fullscreen=1" : "build fullscreen=0 (nothing is drawn)");

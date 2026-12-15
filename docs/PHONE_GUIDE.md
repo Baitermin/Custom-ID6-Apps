@@ -1,0 +1,121 @@
+# How to install the apps with your phone
+
+No laptop needed. You plug your Android phone into the car, press a button in one app, then pick your apps in
+another. Do the steps in order and don't skip any.
+
+## What you need
+
+- **An Android phone**, Android 10 or newer, with a USB-C port. iPhones don't work.
+- **A BMW ENET cable.** One end fits the car's OBD port, the other end looks like a home internet plug.
+  Bluetooth OBD dongles and USB (K+DCAN) cables don't work.
+- **A USB-C to Ethernet adapter.** It joins the cable to your phone.
+- **A charged phone.** The adapter usually takes up the charging port.
+- **Mobile data or Wi-Fi.** The Bavarian app needs the internet while you're at the car.
+- **A car with iDrive ID6 (NBT Evo).** The installer checks this before it changes anything.
+
+## Part 1: At home
+
+### 1. Get the Bavarian SSH app
+
+This free app unlocks the car so ours can get in. It isn't made by us.
+
+1. On your phone, open **[ssh.bavarian-aa.uk](https://ssh.bavarian-aa.uk/)**.
+2. Scroll to **Android** and tap **Download**
+   ([direct link to the APK](https://ssh.bavarian-aa.uk/downloads/bavarian-ssh-client-android.apk)).
+3. Open the downloaded file and tap **Install**. If Android asks, allow your browser to install apps.
+
+It's free. If someone charged you for it, you were scammed.
+
+### 2. Get our app
+
+1. On your phone, open the [Releases](../../../releases) page and download **ID6-App-Installer-Android.apk**.
+2. Open the file and tap **Install**. If Play Protect says it doesn't know the app, choose **Install anyway**.
+3. Open the app. If it asks to send notifications, tap **Allow**.
+4. Tap **Download** at the top and wait until it finishes. **Don't skip this:** without it there's nothing to
+   install.
+
+![The Download button at the top of our app](screenshots/phone/app-1-get-apps.png)
+
+## Part 2: In the car
+
+### 3. Plug in
+
+1. Park somewhere safe and put the handbrake on.
+2. Switch the **ignition on**: press Start **without** touching the brake. Wait until iDrive has fully started.
+3. Find the **OBD port**. It's under the dashboard on the driver's side, near your knees.
+4. Plug the ENET cable into the OBD port, the other end into the adapter, and the adapter into your phone.
+5. Leave mobile data or Wi-Fi **on**.
+
+### 4. Unlock the car with the Bavarian app
+
+1. Open the Bavarian app. You want **two green dots**: one at **Ethernet** and one at **Internet: connected**.
+   Then tap **Next**.
+
+   You can ignore the orange "NBTApps isn't installed" message. Our apps don't need it.
+
+![Bavarian step 1: two green dots](screenshots/phone/bavarian-1-connect.png)
+
+2. Tap the big **Enable** button and wait.
+
+![Bavarian step 2: the Enable button](screenshots/phone/bavarian-2-enable.png)
+
+3. You're done when it says **Done — SSH is enabled.**
+
+![Bavarian says SSH is enabled](screenshots/phone/bavarian-3-done.png)
+
+4. **Stop here.** Don't do Bavarian's steps 3 (Install) and 4 (Pair). Those are for a different app.
+
+Don't switch the car off or restart iDrive now. That locks the car again, and you'd have to repeat this part.
+
+The log in the Bavarian app shows your car's VIN. Cover it before you post a screenshot anywhere.
+
+### 5. Find the car with our app
+
+1. Open **ID6 App Installer**. Leave the cable plugged in.
+2. Tap **Find car**. The boxes fill in by themselves.
+3. Look at **Head unit SSH IP**. It should say **169.254.199.119**. If it ends in **.99**, change it to
+   **169.254.199.119**.
+
+![The Find car button](screenshots/phone/app-2-find-car.png)
+
+### 6. Install the apps
+
+![The install part of our app](screenshots/phone/app-3-install.png)
+
+1. Type the **Root SSH password** for your head unit.
+2. Type your **iDrive version** exactly as iDrive shows it, for example `NBTevo_N18092I`. It ends in a
+   **letter**: the last character is usually a capital **I** (as in India), not the number 1.
+3. Pick your **screen size**. Most cars are **1280 × 480**. Wide screens, such as the 7 Series (G12) and the
+   M6 (F13), are **1440 × 540**. Not sure? Pick 1280 × 480. The app tells you if it's wrong.
+4. Tick the apps you want. **Leave BM3 and MGFlasher alone** unless your car really runs that tune.
+5. Scroll down and tap **Connect**. When a fingerprint appears, tap **Trust**.
+6. Tap **Check compatibility**. If it says your car isn't supported, stop. Nothing has been changed.
+7. Tap **Install selected apps** and wait. **Don't unplug the cable.** You can lock the phone: a notification
+   shows it's still working.
+8. When it says **Installed and verified**, tap **Restart iDrive**. The screen goes off and comes back after
+   about a minute. That's normal.
+
+### 7. Enjoy
+
+Unplug the cable. Your apps are in iDrive under **My Vehicle**.
+
+## It didn't work
+
+| What you see | What to do |
+| --- | --- |
+| No green dot at **Ethernet** | Push both ends of the cable and the adapter in firmly. Check the ignition is on, then wait a minute. |
+| No green dot at **Internet** | Turn on mobile data. |
+| Bavarian can't find the car | Turn Wi-Fi off, keep mobile data on, and tap **Enable** again. |
+| **No ENET gateway replied** | Check the cable and the ignition, then tap **Find car** again. |
+| **Get the apps first** | You skipped the download. Tap **File**, then **Check for app updates**, then **Download**. |
+| Connection refused or timed out | The car has locked itself again, usually because iDrive restarted. Repeat step 4. |
+| Wrong address, or iDrive's files are not there | Change **Head unit SSH IP** to **169.254.199.119**. |
+| **Enter the full NBTevo code** | The iDrive version isn't typed right. Include `NBTevo_` and the letter at the end. |
+| Wrong screen size | Pick the size the message tells you, then tap **Check compatibility** again. |
+| Anything else | Open **Diagnostics** in our app, tap **Pull diagnostics**, then attach the zip from your **Downloads** folder to a [new issue](../../../issues). Say which car you have. Check the file first for anything you'd rather not share. |
+
+## Changed your mind?
+
+Connect the same way (steps 3 to 5), enter the password, then use **Uninstall** in our app.
+
+You do this at your own risk. Always do it parked.

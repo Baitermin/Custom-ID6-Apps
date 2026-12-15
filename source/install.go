@@ -460,7 +460,7 @@ else
     "$worker" --host "$gateway" --identify 2>&1
     echo "(identify exit status $?; B = diagnostics busy, G = gateway not reached - is OBD plugged in?)"
 fi
-echo '-- lighting family the last pattern found (A FEM+REM, B BDC, D FRM3) --'
+echo '-- lighting family the last pattern found (A FEM+REM, B BDC, D FRM3, G BDC_G05) --'
 if test -f ` + root + `/MStrobe-light-family; then cat ` + root + `/MStrobe-light-family; else echo '(none yet: no pattern played since this version was installed)'; fi
 if test -x "$worker"; then
     echo '--- the same, forced through the MOST tunnel (no OBD needed; reads only) ---'
@@ -2058,7 +2058,7 @@ func uninstallNames(selected []plugin) []string {
 // removing one app's file while the other stays installed is harmless.
 var appExtraFiles = map[string][]string{
 	// MHD-current-map is the same file from an earlier MHDLive version.
-	"MHDLive": {"MHDLive-current-map", "MHDLive-exhaust", "MHDLive-cooling", "MHD-current-map"},
+	"MHDLive": {"MHDLive-current-map", "MHDLive-exhaust", "MHDLive-cooling", "MHDLive-untrusted", "MHD-current-map"},
 	"MBoost":  {"MBoost-color", "MBoost-units", "MBoost.prefs", "MBoost.signals"},
 	// MShift-shift-rpm and MShift-speed-unit are the 2026-11-26 settings (MShift-shift-light is the older target).
 	"MShift": {"MShift-shift-light", "MShift-shift-rpm", "MShift-speed-unit"},

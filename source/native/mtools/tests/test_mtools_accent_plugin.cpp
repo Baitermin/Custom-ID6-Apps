@@ -204,10 +204,18 @@ int main() {
     bmw::PluginApp* app = start_app();
     run(app, 1200);
     CHECK(jobs("mtools-accent-qnx") == 0);
+    // 2026-12-15: resting on MTools in the iDrive list (preview, state 196) starts the program hidden; opening uses it.
+    app->event(196, 11, true);
+    run(app, 100);
+    CHECK(jobs("--pack") == 0);
+    run(app, 700);
+    CHECK(jobs("--pack") == 1 && shows() == 0);
+    app->event(196, 11, false);
     open_page(app, 0, kMainPage);
     run(app, 600);
     status_up();
     run(app, 300);
+    CHECK(jobs("--pack") == 1);
     CHECK(shows() >= 1);
     unsigned present = 0;
     for (unsigned i = 0; i < kDashModelCount; ++i) if (find(kDashModels[i]) >= 0) ++present;

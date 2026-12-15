@@ -57,18 +57,18 @@ static inline pid_t trace_launch(const char*,const void*,const char* const* args
 #define MTEMPS_DASH_PROGRAM "build/dash-screen"
 #define MTEMPS_DASH_PACK "plugin/MTemps_screen.pak"
 #include "../src/mtemps.cpp"
-static const unsigned kPort=42881, kStatus=42882, kMainPage=100u, kSettingsPage=101u, kProbeModel=53u;
+static const unsigned kPort=42881, kStatus=42882, kMainPage=100u, kSettingsPage=101u, kProbeModel=53u, kPreviewPage=196u;
 #elif DASH_APP==2
 #define MBOOST_DASH_PROGRAM "build/dash-screen"
 #define MBOOST_DASH_PACK "plugin/MBoost_screen.pak"
 #include "../src/mboost.cpp"
-static const unsigned kPort=42883, kStatus=42884, kMainPage=100u, kSettingsPage=520u, kProbeModel=119u;
+static const unsigned kPort=42883, kStatus=42884, kMainPage=100u, kSettingsPage=520u, kProbeModel=119u, kPreviewPage=196u;
 #elif DASH_APP==3
 #define MLAUNCH_DASH_PROGRAM "build/dash-screen"
 #define MLAUNCH_DASH_PACK "plugin/MLaunch_screen.pak"
 #include "../src/mlaunch.cpp"
 // Split Stealth (2026-11-30): the state word is always sent; the four mode tiles carry the knob ring.
-static const unsigned kPort=42885, kStatus=42886, kMainPage=100u, kSettingsPage=0u, kProbeModel=kMWord;
+static const unsigned kPort=42885, kStatus=42886, kMainPage=100u, kSettingsPage=0u, kProbeModel=kMWord, kPreviewPage=196u;
 #define DASH_KNOB_RING 1
 #define KNOB_RING_MODEL0 kMRing0
 #define KNOB_SELECT0 kTileSelect0
@@ -78,7 +78,7 @@ static const unsigned kPort=42885, kStatus=42886, kMainPage=100u, kSettingsPage=
 #define MSTROBE_DASH_PROGRAM "build/dash-screen"
 #define MSTROBE_DASH_PACK "plugin/MStrobe_screen.pak"
 #include "../src/mstrobe.cpp"
-static const unsigned kPort=42889, kStatus=42890, kMainPage=100u, kSettingsPage=0u, kProbeModel=51u;
+static const unsigned kPort=42889, kStatus=42890, kMainPage=100u, kSettingsPage=0u, kProbeModel=51u, kPreviewPage=196u;
 #define DASH_KNOB_RING 1
 #define KNOB_RING_MODEL0 240u
 #define KNOB_SELECT0 420u
@@ -88,7 +88,7 @@ static const unsigned kPort=42889, kStatus=42890, kMainPage=100u, kSettingsPage=
 #define MCODES_DASH_PROGRAM "build/dash-screen"
 #define MCODES_DASH_PACK "plugin/MCodes_screen.pak"
 #include "../src/mcodes.cpp"
-static const unsigned kPort=42893, kStatus=42894, kMainPage=100u, kSettingsPage=0u, kProbeModel=600u;
+static const unsigned kPort=42893, kStatus=42894, kMainPage=100u, kSettingsPage=0u, kProbeModel=600u, kPreviewPage=106u;
 #define DASH_KNOB_RING 1
 #define KNOB_RING_MODEL0 kFsRingModel0
 #define KNOB_SELECT0 kFsSelect0
@@ -281,6 +281,29 @@ int main(){
 #endif
     assert(count(3)==1 && kills>kills_before);
     run(app,500);assert(restores==1);
+    // 2026-12-15 (owner's video: half a second of empty page before the picture): resting on the app in the iDrive
+    // list (its preview page) starts the program hidden after 250 ms, so opening it only has to show the picture.
+    {
+        const unsigned l0=launches;
+        count(0);count(1);count(3);
+        app->event(kPreviewPage,11,true);
+        run(app,150);assert(launches==l0);                  // scrolling past it: nothing started
+        run(app,300);assert(launches==l0+1 && count(1)==0); // started, nothing shown
+        run(app,6000);assert(count(0)>=4 && count(3)==0);   // kept from its 5 s idle exit while the knob rests there
+        app->event(kPreviewPage,11,false);
+        run(app,500);assert(count(3)==0);                   // a press hides the preview just before the page opens
+        run(app,800);assert(count(3)==1);                   // moved on without opening: ended
+        app->event(kPreviewPage,11,true);run(app,400);assert(launches==l0+2);
+        app->event(kPreviewPage,11,false);app->event(kMainPage,11,true);app->event(kMainPage,1,true);
+        run(app,50);assert(count(1)==0);
+        run(app,150);assert(launches==l0+2 && count(1)>=1); // the same program shows it, 100 ms after the open
+        run(app,1500);assert(count(3)==0);
+        app->event(kMainPage,1,false);app->event(kMainPage,11,false);
+#ifdef DASH_PAGE_GONE_MS
+        run(app,DASH_PAGE_GONE_MS+150);
+#endif
+        assert(count(3)==1);
+    }
     // The main page was never written (its values went to the program only).
     assert(!wrote_main_page(0));
     assert(app->onFinalize());pluginAppInfo.destroy(app);

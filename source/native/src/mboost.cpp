@@ -313,6 +313,17 @@ class MBoost : public bmw::PluginApp {
         if (!before && visible_) { ++generation_; postPoll(); }
         return true;
     }
+    // The app's preview in the iDrive list (state 196): the full-screen program starts hidden while the knob rests
+    // on the app, so opening it only has to show the picture (2026-12-15, src/dash_ctl.h preview()).
+    bool previewVisibility(const bmw::Parcel& event) {
+        HmiTraceCall scope("MBoost", "preview", this, 0);
+        bool shown;
+        if (!PAGE_BOOL(event, shown)) return true;
+        trace_event("MBoost", shown ? "preview_shown" : "preview_hidden");
+        dash_.preview(shown);
+        if (!visible_ && dash_.available()) { ++generation_; postPoll(); }
+        return true;
+    }
     template <unsigned Index> bool pageVisibility(const bmw::Parcel& event) {
         HmiTraceCall scope("MBoost", "visibility", this, Index);
         bool show;
@@ -740,6 +751,8 @@ bool MBoost::onInit() {
         action.m_exec = focuses[i];
         addHandler(kPages[i], 1u, action);
     }
+        action.m_exec = &Action::execImpl<MBoost, &MBoost::previewVisibility>;
+        addHandler(196u, 11u, action);
 #define COLOR(c) &Action::execImpl<MBoost, &MBoost::chooseColor<c> >
     static const Handler colors[] = {COLOR(0), COLOR(1), COLOR(2), COLOR(3), COLOR(4), COLOR(5), COLOR(6), COLOR(7),
                                      COLOR(kMulticolor), COLOR(kRangeColor)};

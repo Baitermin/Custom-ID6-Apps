@@ -46,7 +46,7 @@ def check(cond, what):
 def fresh(map_too=True):
     shutil.rmtree(work, ignore_errors=True)
     for rel, flat in FILES:
-        p = os.path.join(work, "live", rel)
+        p = os.path.join(work, "live", "bmw/id6l/widgetasset", rel)   # the tool works below data/ro since v1.9.0
         os.makedirs(os.path.dirname(p), exist_ok=True)
         shutil.copyfile(os.path.join(fac, flat), p)
     for (a, f), data in ORIG.items():

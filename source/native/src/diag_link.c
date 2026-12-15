@@ -282,7 +282,7 @@ static int most_request_link(struct diag_link *l, unsigned ecu, const unsigned c
     enum most_rc rc;
     int lock = -1;
     if (l->lost) return -1;
-    if (!diag_running || (ecu != MOST_ECU_DME && !l->cfg.any_ecu) || n == 0 || n > 16) return -3;
+    if (!diag_running || (ecu != MOST_ECU_DME && !l->cfg.any_ecu) || n == 0 || n > 32) return -3;
     if (l->cfg.kind == DIAG_LOOP) {
         pause_until(l->most_yield_until);   /* a yield does not count against the 300 ms */
         if ((lock = take_lease(LOOP_LEASE_WAIT_MS)) < 0) return -3;

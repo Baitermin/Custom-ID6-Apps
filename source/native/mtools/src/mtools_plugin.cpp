@@ -270,6 +270,16 @@ class MTools : public bmw::PluginApp {
         dashPages(p->since, on);
         return true;
     }
+    // The app's preview in the iDrive list (state 196): the full-screen program starts hidden while the knob rests on
+    // the app, so opening it only has to show the picture (2026-12-15, native/src/dash_ctl.h preview()). The tick
+    // always runs here, so nothing to start.
+    bool onPreview(const bmw::Parcel& data) {
+        bool shown = false;
+        if (!data.readBool(shown)) return false;
+        trace_event("MTools", shown ? "preview_shown" : "preview_hidden");
+        dash_.preview(shown);
+        return true;
+    }
     // ---- full-screen ----
     bool anyVisible() const {
         return main_.visible || picture_.visible || restart_.visible || restartFromPicture_.visible || accent_.visible ||
@@ -808,6 +818,12 @@ public:
         listen<kRestartFromPicturePage, kEventVisible>(); listen<kRestartFromPicturePage, kEventFocus>();
         listen<kAccentPage, kEventVisible>();     listen<kAccentPage, kEventFocus>();
         listen<kCustomPage, kEventVisible>();     listen<kCustomPage, kEventFocus>();
+        {
+            Handler h;
+            h.m_obj = this;
+            h.m_exec = &Handler::execImpl<MTools, &MTools::onPreview>;
+            addHandler(196u, kEventVisible, h);
+        }
         // The accent colour in use: the colours page's knob starts on it, the custom page on its hue and strength.
         readAccentColour();
         if (accentCurrent_ >= static_cast<int>(kAccCustom0)) {

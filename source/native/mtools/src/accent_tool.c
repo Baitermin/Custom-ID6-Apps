@@ -12,8 +12,7 @@
  * --apply and --restore (and the automatic restore) also do our apps' buttons (src/accent_apps.h, design 0.12): the
  * knob rings and the Active/On frames listed in accent-apps.map, originals kept in MTools-accent/apps/. They follow
  * the system result (coloured on 0/17, factory on 15/16); their errors are logged and never change the exit code.
- *   options: --brand <HMI_BRAND>       only 00 (BMW theme, ro/bmw) is supported (owner 2026-12-12: M cars keep
- *                                      recolouring these BMW-theme files; an F80 reported no error)
+ *   options: --brand <HMI_BRAND>       00 (BMW) and 04 (BMW M, issue 29) are supported; others refused (12)
  *
  * Safety (as the car picture tool, src/picture_tool.c):
  *   - only files whose sha256 is BMW's factory file (or our saved factory copy of it) are ever used as the source;
@@ -415,7 +414,8 @@ int main(int argc, char** argv) {
         char saved[7];
         return saved_colour(saved) ? apps_set(saved) : 0;
     }
-    if (strcmp(brand, "00") != 0) { fprintf(stderr, "unsupported HMI_BRAND %s\n", brand); return 12; }
+    /* 00 BMW, 04 BMW M (issue 29: an F82 M4 reports 04; its BMW and M theme files are both ours to recolour). */
+    if (strcmp(brand, "00") != 0 && strcmp(brand, "04") != 0) { fprintf(stderr, "unsupported HMI_BRAND %s\n", brand); return 12; }
 
     for (i = 0; i < ACC_NFILES; ++i) {
         char p[480];

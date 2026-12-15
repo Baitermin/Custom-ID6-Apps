@@ -260,6 +260,17 @@ class MLaunch : public bmw::PluginApp {
         postPoll();
         return true;
     }
+    // The app's preview in the iDrive list (state 196): the full-screen program starts hidden while the knob rests
+    // on the app, so opening it only has to show the picture (2026-12-15, src/dash_ctl.h preview()).
+    bool previewVisibility(const bmw::Parcel& event) {
+        HmiTraceCall scope("MLaunch", "preview", this, 0);
+        bool shown;
+        if (!PAGE_BOOL(event, shown)) return true;
+        trace_event("MLaunch", shown ? "preview_shown" : "preview_hidden");
+        dash_.preview(shown);
+        if (!visible_ && dash_.available()) { ++generation_; postPoll(); }
+        return true;
+    }
     bool focus(const bmw::Parcel& event) {
         HmiTraceCall callbackScope("MLaunch", "focus", this, 0);
         bool focused;
@@ -424,6 +435,8 @@ public:
         addHandler(100u, 11u, action);
         action.m_exec = &Action::execImpl<MLaunch, &MLaunch::focus>;
         addHandler(100u, 1u, action);
+        action.m_exec = &Action::execImpl<MLaunch, &MLaunch::previewVisibility>;
+        addHandler(196u, 11u, action);
         action.m_exec = &Action::execImpl<MLaunch, &MLaunch::onTile<0> >; addHandler(kTileAction0 + 0u, action);
         action.m_exec = &Action::execImpl<MLaunch, &MLaunch::onTile<1> >; addHandler(kTileAction0 + 1u, action);
         action.m_exec = &Action::execImpl<MLaunch, &MLaunch::onTile<2> >; addHandler(kTileAction0 + 2u, action);

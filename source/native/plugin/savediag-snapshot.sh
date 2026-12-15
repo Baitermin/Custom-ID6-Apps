@@ -493,7 +493,7 @@ else
     "$worker" --host "$gateway" --identify 2>&1
     echo "(identify exit status $?; B = diagnostics busy, G = gateway not reached - is OBD plugged in?)"
 fi
-echo '-- lighting family the last pattern found (A FEM+REM, B BDC, D FRM3) --'
+echo '-- lighting family the last pattern found (A FEM+REM, B BDC, D FRM3, G BDC_G05) --'
 if test -f /var/opt/hmi/data/ID5/MStrobe-light-family; then cat /var/opt/hmi/data/ID5/MStrobe-light-family; else echo '(none yet: no pattern played since this version was installed)'; fi
 if test -x "$worker"; then
     echo '--- the same, forced through the MOST tunnel (no OBD needed; reads only) ---'

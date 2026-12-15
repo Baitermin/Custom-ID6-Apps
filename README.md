@@ -1,7 +1,7 @@
 # Custom ID6 Apps
 
-Native apps for the BMW **NBT Evo ID6** head unit, plus a Windows installer that puts them on the car over a
-wired ENET cable. The apps appear in iDrive under **My Vehicle** and run full-screen on the iDrive display.
+Native apps for the BMW **NBT Evo ID6** head unit, plus a Windows installer and an Android phone
+app that put them on the car over a wired ENET cable. The apps appear in iDrive under **My Vehicle** and run full-screen on the iDrive display.
 
 > **Tested cars:** all of these apps have only been tested on an F22 M240i with iDrive version `NBTevo_V20153I`
 > and an F22 M235i with `NBTevo_N18092L`. If any app does not work, or the head unit goes black and restarts, open the
@@ -177,10 +177,11 @@ iDrive screen or a menu, and comes back when its page has the controller again.
 - **Engine fault codes:** **Read fault codes** lists the codes with their status and description; **Next / Previous
   page** pages through them. **Clear fault codes** asks first; clear with the car parked, ignition on and engine off.
 - **Battery & service:** the battery voltage.
-- **Exhaust flap** (cars without MHD): Disabled (the car decides), Force Open or Force Closed. Leaving the page always
-  hands the flap back to the car. On a car with MHD, use MHDLive for the exhaust instead.
-  - MCodes works out which flap command your engine's DME accepts and remembers it. While the page is open it
-    sends the forced setting again every 15 seconds, because some DMEs drop it after about 20 seconds.
+- **Exhaust flap** (cars without MHD): Disabled (the car decides), Force Open or Force Closed. A forced flap
+  stays forced after you leave the page or close the app, and is put back when iDrive starts, until you choose
+  **Disabled**. On a car with MHD, use MHDLive for the exhaust instead.
+  - MCodes works out which flap command your engine's DME accepts and remembers it. While the flap is forced it
+    sends the setting again every 15 seconds, because some DMEs drop it after about 20 seconds.
   - Only the B58 command has been tested in a car. The commands for other engines (S55, S58, N20, N55, N63TU,
     S63TU and other DME 8 cars) are **untested**. If you try the flap on one of those, whether it worked or not,
     please use **Pull diagnostics** in the installer (tick every box), zip the folder it saves and attach it to a
@@ -281,8 +282,10 @@ iDrive screen or a menu, and comes back when its page has the controller again.
   car. The MTools accent colour works on every car picture.
 - **Lighting modules:** before it switches anything, MStrobe reads which lighting module the car has: front and rear
   modules (FEM + REM), a body domain controller (BDC) or an older footwell module (FRM3). Each gets its own lamp
-  codes. Dipped beam is never flashed or switched on, and lamps the car does not have are skipped. On FRM3 cars,
-  patterns 4-9 and the two lamp tests are not available.
+  codes. Lamps the car does not have are skipped. Some LED headlights cannot light their high beam alone; on those
+  the dipped beam or the whole headlight flashes. On FRM3 cars with xenons, the high beams flash slowly (1 second
+  steps), because fast flashing damages xenon bulbs; slow flashing still wears them. The two lamp tests are not
+  available on FRM3 cars.
 - **Only the FEM + REM setup (an F22 M240i) has been tested in a car.** BDC and FRM3 are untested. If MStrobe
   does something wrong on your car, tick every box under **Pull diagnostics** in the installer, zip the folder it
   saves and attach it to a new [issue](../../issues) with your car model, year and iDrive version.
@@ -433,6 +436,10 @@ Any message that says *Nothing changed* left the original picture in place, so i
 
 New to this? [Connecting your laptop to the car and installing the apps](docs/CONNECT_AND_INSTALL.md) walks through
 everything, from the cable to buy to seeing the apps under **My Vehicle**.
+
+**No laptop?** Use an Android phone (Android 10 or later) with an ENET cable and a USB-C Ethernet adapter: download
+`ID6-App-Installer-Android.apk` from the [Releases](../../releases) page and follow the
+[phone guide](docs/PHONE_GUIDE.md). On a Windows PC:
 
 1. Download `ID6-App-Installer-Windows-x64.zip` from the [Releases](../../releases) page and unzip it.
 2. Park the car, switch on the ignition and let iDrive start. Connect the computer to the OBD port with a wired

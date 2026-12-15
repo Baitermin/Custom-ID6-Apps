@@ -209,6 +209,25 @@ int main(){
     const unsigned launches=screen_launches;
     run(app,2500);assert(screen_launches==launches);
     run(app,3000);assert(screen_launches==launches+1);
+    // 2026-12-15 (owner's video: half a second of empty page before the picture): resting on MHDLive in the iDrive
+    // list (its preview, state 106) starts the program hidden after 250 ms, so opening the page only shows it.
+    {
+        app->event(100,1,false);app->event(100,11,false);run(app,300);commands("");
+        const unsigned l0=screen_launches;
+        app->event(106,11,true);
+        run(app,150);assert(screen_launches==l0);                        // scrolling past it: nothing started
+        run(app,300);assert(screen_launches==l0+1 && count("show")==0);  // started, nothing shown
+        run(app,6000);assert(count("keep")>=4);                          // kept from its 5 s idle exit
+        const unsigned k0=kills;
+        app->event(106,11,false);
+        run(app,500);assert(kills==k0);                                  // a press hides the preview just before the page opens
+        run(app,800);assert(kills==k0+1);                                // moved on without opening: ended
+        app->event(106,11,true);run(app,400);assert(screen_launches==l0+2);
+        app->event(106,11,false);app->event(100,11,true);app->event(100,1,true);
+        run(app,50);assert(count("show")==0);
+        run(app,200);assert(screen_launches==l0+2 && count("show ")>=1); // the same program shows it
+        run(app,1500);assert(kills==k0+1);
+    }
     // It cannot draw (FAILED): no more "show".
     status(SCREEN_FAILED);commands("");
     run(app,2000);assert(count("show")==0);

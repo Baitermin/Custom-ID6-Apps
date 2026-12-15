@@ -206,6 +206,26 @@ int main(){
         status(SCREEN_UP);drive(app,200);
     }
 
+    // 2026-12-15 (owner's video: half a second of empty page before the picture): resting on MShift in the iDrive
+    // list (its preview, state 106) starts the program hidden after 250 ms, so opening the page only shows it.
+    {
+        app->event(100,1,false);app->event(100,11,false);drive(app,300);commands("");
+        const unsigned l0=screen_launches;
+        app->event(106,11,true);
+        drive(app,150);assert(screen_launches==l0);                      // scrolling past it: nothing started
+        drive(app,300);assert(screen_launches==l0+1 && count("show")==0);// started, nothing shown
+        drive(app,6000);assert(count("keep")>=4);                        // kept from its 5 s idle exit
+        const unsigned k0=kills;
+        app->event(106,11,false);
+        drive(app,500);assert(kills==k0);                                // a press hides the preview just before the page opens
+        drive(app,800);assert(kills==k0+1);                              // moved on without opening: ended
+        app->event(106,11,true);drive(app,400);assert(screen_launches==l0+2);
+        app->event(106,11,false);app->event(100,11,true);app->event(100,1,true);
+        drive(app,50);assert(count("show")==0);
+        drive(app,300);assert(screen_launches==l0+2 && count("show ")>=1);// the same program shows it
+        drive(app,1500);assert(kills==k0+1);
+        status(SCREEN_UP);drive(app,200);
+    }
     // The program dies while up: "--restore" is launched.
     status(SCREEN_UP);drive(app,300);
     screen_dead=true;

@@ -267,6 +267,17 @@ class MTemps : public bmw::PluginApp {
         postPoll();
         return true;
     }
+    // The app's preview in the iDrive list (state 196): the full-screen program starts hidden while the knob rests
+    // on the app, so opening it only has to show the picture (2026-12-15, src/dash_ctl.h preview()).
+    bool previewVisibility(const bmw::Parcel& event) {
+        HmiTraceCall scope("MTemps", "preview", this, 0);
+        bool shown;
+        if (!PAGE_BOOL(event, shown)) return true;
+        trace_event("MTemps", shown ? "preview_shown" : "preview_hidden");
+        dash_.preview(shown);
+        if (!visible_ && dash_.available()) { ++generation_; postPoll(); }
+        return true;
+    }
     // Settings pages (101-105) and their buttons: state only; the labels and the saved files are written by the
     // tick. Moving between two settings pages can report the new page shown before the old one hidden, so each
     // page has its own bit.
@@ -521,6 +532,8 @@ public:
         addHandler(100u, 11u, action);
         action.m_exec = &Action::execImpl<MTemps, &MTemps::focus>;
         addHandler(100u, 1u, action);
+        action.m_exec = &Action::execImpl<MTemps, &MTemps::previewVisibility>;
+        addHandler(196u, 11u, action);
         action.m_exec = &Action::execImpl<MTemps, &MTemps::settingsVisibility<101u> >;
         addHandler(101u, 11u, action);
         action.m_exec = &Action::execImpl<MTemps, &MTemps::settingsVisibility<102u> >;

@@ -472,6 +472,17 @@ class MStrobe : public bmw::PluginApp {
         }
         return true;
     }
+    // The app's preview in the iDrive list (state 196): the full-screen program starts hidden while the knob rests
+    // on the app, so opening it only has to show the picture (2026-12-15, src/dash_ctl.h preview()).
+    bool previewVisibility(const bmw::Parcel& event) {
+        HmiTraceCall scope("MStrobe", "preview", this, 0);
+        bool shown;
+        if (!PAGE_BOOL(event, shown)) return true;
+        trace_event("MStrobe", shown ? "preview_shown" : "preview_hidden");
+        dash_.preview(shown);
+        if (dash_.available()) ensureTick(kHiddenDashPollMs);
+        return true;
+    }
     // Focus (event 1): lost while OPTION is open over the page. State only.
     bool focus(const bmw::Parcel& event) {
         HmiTraceCall callback_scope("MStrobe", "focus", this, 0);
@@ -674,6 +685,8 @@ public:
         addHandler(100u, 11u, action);
         action.m_exec = &Action::execImpl<MStrobe, &MStrobe::focus>;
         addHandler(100u, 1u, action);
+        action.m_exec = &Action::execImpl<MStrobe, &MStrobe::previewVisibility>;
+        addHandler(196u, 11u, action);
         loadButtons();
         // Button 1-4 (actions 20-23): the owner's chosen patterns, today's FRONT, REAR, UK COVERT, CUSTOM until chosen.
         action.m_exec = &Action::execImpl<MStrobe, &MStrobe::playButton<0> >;
