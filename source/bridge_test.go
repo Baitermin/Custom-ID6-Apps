@@ -90,7 +90,7 @@ func TestDiscoverUsesLocalAddrs(t *testing.T) {
 		n.IP = net.ParseIP("192.168.1.5")
 		return []net.Addr{n}, nil
 	}
-	if _, err := discover(); err == nil || err.Error() != "no 169.254.x.x network adapter found; check the ENET cable" {
+	if _, err := discover(); err == nil || err.Error() != "no 169.254.x.x network adapter found; check the ENET cable (a Wi-Fi ENET adapter must be set to 169.254.x.x addresses)" {
 		t.Fatalf("got %v", err)
 	}
 }

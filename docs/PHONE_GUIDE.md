@@ -9,6 +9,8 @@ another. Do the steps in order and don't skip any.
 - **A BMW ENET cable.** One end fits the car's OBD port, the other end looks like a home internet plug.
   Bluetooth OBD dongles and USB (K+DCAN) cables don't work.
 - **A USB-C to Ethernet adapter.** It joins the cable to your phone.
+- **Or a Wi-Fi ENET adapter** instead of the cable and the Ethernet adapter. **This hasn't been tested on a car.** It
+  must be set to 169.254 addresses, see [Using a Wi-Fi adapter](#using-a-wi-fi-adapter). If you can choose, use a cable.
 - **A charged phone.** The adapter usually takes up the charging port.
 - **Mobile data or Wi-Fi.** The Bavarian app needs the internet while you're at the car.
 - **A car with iDrive ID6 (NBT Evo).** The installer checks this before it changes anything.
@@ -101,6 +103,18 @@ The log in the Bavarian app shows your car's VIN. Cover it before you post a scr
 ### 7. Enjoy
 
 Unplug the cable. Your apps are in iDrive under **My Vehicle**.
+
+## Using a Wi-Fi adapter
+
+**Nobody has tested this on a car yet.** A cable is the safer choice.
+
+1. Plug the adapter into the OBD port and join its Wi-Fi network on your phone. If Android says it has no internet,
+   choose to stay connected. Keep mobile data on.
+2. In Android's Wi-Fi settings, look at your phone's IP address on that network. It must start with **169.254**.
+3. If it starts with something else, such as 192.168, our app won't use it. Some adapters can be changed to 169.254
+   on their settings page: check the adapter's instructions.
+4. Then follow the steps above from part 2. Our app uses the cable if both are connected. Stay next to the car and
+   don't leave the adapter's Wi-Fi during an install.
 
 ## It didn't work
 

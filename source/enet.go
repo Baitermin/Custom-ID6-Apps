@@ -39,7 +39,8 @@ func usableIP(text string) (netip.Addr, error) {
 var localAddrs = net.InterfaceAddrs
 
 // socketControl, when set, runs on every car socket before it connects. The Android app sets it to tie the socket
-// to the USB Ethernet network: Go makes its own sockets, so Android's per-app network choice doesn't reach them.
+// to the car link (cable or Wi-Fi adapter): Go makes its own sockets, so Android's per-app network choice doesn't
+// reach them.
 var socketControl func(fd uintptr) error
 
 func carSocket(fd uintptr) error {
@@ -63,7 +64,7 @@ func discover() ([]endpoint, error) {
 		}
 	}
 	if len(locals) == 0 {
-		return nil, errors.New("no 169.254.x.x network adapter found; check the ENET cable")
+		return nil, errors.New("no 169.254.x.x network adapter found; check the ENET cable (a Wi-Fi ENET adapter must be set to 169.254.x.x addresses)")
 	}
 	var wg sync.WaitGroup
 	var lock sync.Mutex

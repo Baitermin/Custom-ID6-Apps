@@ -58,8 +58,8 @@ func ID6Init(filesDir, keyHex *C.char) {
 	androidApp.useStartupApps() // needs XDG_CONFIG_HOME: the downloaded apps live in <filesDir>/ID6AppInstaller/apps
 }
 
-// ID6SetLocalAddrs takes the USB Ethernet network's IPv4 addresses, comma-separated (Android refuses apps the
-// interface list).
+// ID6SetLocalAddrs takes the car link's IPv4 addresses (USB Ethernet or Wi-Fi adapter), comma-separated (Android
+// refuses apps the interface list).
 //
 //export ID6SetLocalAddrs
 func ID6SetLocalAddrs(csv *C.char) {
@@ -74,7 +74,7 @@ func ID6SetLocalAddrs(csv *C.char) {
 	addrsMu.Unlock()
 }
 
-// ID6SetNetwork ties every car socket to the USB Ethernet network (Network.getNetworkHandle); 0 unties them.
+// ID6SetNetwork ties every car socket to the car link (Network.getNetworkHandle); 0 unties them.
 //
 //export ID6SetNetwork
 func ID6SetNetwork(handle C.longlong) {
