@@ -49,6 +49,7 @@
       "MHDLive-current-map",
       "MHDLive-exhaust",
       "MHDLive-cooling",
+      "MHDLive-untrusted",
       "MHD-current-map"
     ],
     "accent": true
