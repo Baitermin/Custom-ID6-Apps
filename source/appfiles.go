@@ -518,5 +518,6 @@ func packErrorCode(err error) string {
 	case errors.Is(err, errPackOff):
 		return "off"
 	}
+	logAction("apps download: %v", err) // the page only says "offline"; this says why
 	return "offline"
 }
