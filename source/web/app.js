@@ -808,8 +808,8 @@ async function boot() {
   await applyLanguage(data.Language || navigator.language || "en");
   applyTheme(data.Theme);
 
+  el("field-head").value = data.Head || ""; // the usual address when nothing is remembered (#50)
   if (data.Remembered) {
-    el("field-head").value = data.Head || "";
     el("field-gateway").value = data.Gateway || "";
     el("field-version").value = data.Version || "";
     el("field-password").value = data.Password || "";
