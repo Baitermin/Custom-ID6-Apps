@@ -59,6 +59,25 @@ Open **ID6 App Installer.exe**.
 
 To update later, install the new version over the old one the same way. You do not need to uninstall first.
 
+## Using an Android phone instead of a laptop
+
+You can do all of this from an Android phone (Android 10 or later) instead of a laptop.
+
+1. **Parts:** the same ENET cable, plus a **USB-C Ethernet adapter** for the phone.
+2. **Get the app:** download `ID6-App-Installer-Android.apk` from the [Releases](../../../releases) page on the
+   phone and open it. Android asks you to allow installs from your browser. Play Protect may warn that it doesn't
+   know the app: choose **Install anyway**.
+3. **Get the apps:** the phone app downloads the apps from GitHub, so do this **before** you go to the car, on
+   Wi-Fi or mobile data. Open the app and choose **Download** on the "Get the apps" bar, or use **File > Check for app updates**. The
+   same menu lets you choose an older version.
+4. **Turn SSH on:** with the cable connected, use Bavarian's phone SSH installer (ssh.bavarian-aa.uk) and note the
+   root SSH password.
+5. **Install:** in our app, follow step 4 above (Find car, Connect, Trust, Check compatibility, Install). You can
+   leave the app or lock the screen while it works: a notification shows it is still running. Keep the cable
+   connected.
+6. **Diagnostics:** **Pull diagnostics** saves a zip to your phone's **Downloads** folder, and **Share
+   diagnostics** sends it by email or chat.
+
 ## If something goes wrong
 
 | What you see | What to do |

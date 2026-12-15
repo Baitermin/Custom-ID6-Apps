@@ -24,11 +24,10 @@ import (
 	"strings"
 	"sync"
 
-	webview2 "github.com/jchv/go-webview2"
 )
 
 type app struct {
-	w webview2.WebView
+	w uiHost
 	// carBusy single-flights every action that opens an SSH session to the
 	// head unit (connect/doAction/pullDiagnostics). The JS side already sets
 	// a "busy" flag to stop a second click, but that only guards the one
@@ -39,6 +38,8 @@ type app struct {
 	// from testing with more than one session open). findCar() isn't
 	// guarded: discover() is a UDP broadcast, not an SSH session.
 	carBusy sync.Mutex
+	// apps: the built-in or downloaded app files installs use (webapp_apps.go).
+	apps appsState
 }
 
 // withCar runs action only if no other car-touching action is already in
@@ -49,8 +50,10 @@ func (a *app) withCar(action func()) (ok bool) {
 	if !a.carBusy.TryLock() {
 		return false
 	}
+	a.w.carState(true)
 	go func() {
 		defer a.carBusy.Unlock()
+		defer a.w.carState(false)
 		action()
 	}()
 	return true
@@ -60,17 +63,11 @@ func (a *app) withCar(action func()) (ok bool) {
 // Safe to call from any goroutine - it hops onto the UI thread itself.
 func (a *app) emit(kind string, payload interface{}) {
 	logActionEvent(kind, payload)
-	kindJSON, err := json.Marshal(kind)
-	if err != nil {
-		return
-	}
 	payloadJSON, err := json.Marshal(payload)
 	if err != nil {
 		payloadJSON, _ = json.Marshal(fmt.Sprintf("%v", payload))
 	}
-	a.w.Dispatch(func() {
-		a.w.Eval(fmt.Sprintf("window.__ipcEvent(%s, %s)", string(kindJSON), string(payloadJSON)))
-	})
+	a.w.send(kind, payloadJSON)
 }
 
 // ---- bootstrap: everything the page needs to render its first frame ----
@@ -81,6 +78,7 @@ type diagSectionInfo struct {
 
 type appInfo struct {
 	Name, Display string
+	Needs         string // the installer version this app needs, when newer than this one (greyed out)
 }
 
 type bootstrapData struct {
@@ -92,6 +90,7 @@ type bootstrapData struct {
 	Width, Height          int
 	DiagSections           []diagSectionInfo
 	Apps                   []appInfo
+	AppsVersion            string // the app files installs use (built in or downloaded), "" when unstamped
 }
 
 func (a *app) bootstrap() (bootstrapData, error) {
@@ -115,9 +114,16 @@ func (a *app) bootstrap() (bootstrapData, error) {
 	for _, s := range diagSections {
 		data.DiagSections = append(data.DiagSections, diagSectionInfo{Key: s.key, Label: s.label})
 	}
+	a.apps.mu.Lock()
 	for _, p := range apps {
-		data.Apps = append(data.Apps, appInfo{Name: p.name, Display: displayName(p.name)})
+		info := appInfo{Name: p.name, Display: appLabel(p, data.Language)}
+		if p.needsNewerInstaller() {
+			info.Needs = p.needs
+		}
+		data.Apps = append(data.Apps, info)
 	}
+	data.AppsVersion = a.apps.version
+	a.apps.mu.Unlock()
 	return data, nil
 }
 
@@ -140,10 +146,7 @@ func (a *app) clearRemembered() (bool, error) {
 }
 
 func (a *app) quit() (bool, error) {
-	// Dispatch: Terminate stops Run()'s loop, but doing it from inside this
-	// same synchronous bound call would tear down the window before the
-	// call's own JSON response could be delivered back to the page.
-	a.w.Dispatch(func() { a.w.Terminate() })
+	a.w.quit()
 	return true, nil
 }
 
@@ -257,11 +260,19 @@ func (a *app) connect(in actionInput) (string, error) {
 
 func (a *app) doAction(action string, in actionInput) (string, error) {
 	logActionStart(action, in)
+	if action == "install" && !carriesApps && !a.hasApps() {
+		return "err_no_apps", nil
+	}
 	vin, errCode := buildVehicleInput(in)
 	if errCode != "" {
 		return errCode, nil
 	}
 	started := a.withCar(func() {
+		if action == "install" && !a.recheckApps() {
+			a.emit(action, inspection{Result: "Nothing was installed: the downloaded apps failed their check. " +
+				"Get them again with File > Check for app updates."})
+			return
+		}
 		result := doVehicleAction(action, vin, in.Remount)
 		a.emit(action, result)
 	})
@@ -327,13 +338,15 @@ const diagnosticsWindowLimit = 60000
 
 // windowReport is the summary plus as much of the report as fits, cut at a line break.
 func windowReport(summary, report string) string {
+	// The summary's first line ("Saved to ...") is repeated last: the text box ends scrolled to the bottom.
+	where := strings.SplitN(summary, "\n", 2)[0]
 	if len(report) <= diagnosticsWindowLimit {
-		return summary + "\n\n" + report
+		return summary + "\n\n" + report + "\n\n" + where
 	}
 	cut := strings.LastIndex(report[:diagnosticsWindowLimit], "\n")
 	if cut < 0 {
 		cut = diagnosticsWindowLimit
 	}
-	return fmt.Sprintf("%s\n\n%s\n\n... (%d more characters not shown here: the full report is report.txt in the folder above)",
-		summary, report[:cut], len(report)-cut)
+	return fmt.Sprintf("%s\n\n%s\n\n... (%d more characters not shown here: the full report is report.txt in the folder above)\n\n%s",
+		summary, report[:cut], len(report)-cut, where)
 }

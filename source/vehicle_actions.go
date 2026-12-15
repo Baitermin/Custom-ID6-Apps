@@ -94,6 +94,18 @@ type diagChoice struct {
 	libraries bool
 }
 
+// phoneDiagnosticsInDownloads is set by the Android app, which keeps the folder in its private storage (not
+// browsable) and saves a zip copy of it to Downloads (Share.kt) once the pull is done.
+var phoneDiagnosticsInDownloads = false
+
+// diagnosticsSavedWhere is where the message tells the user the diagnostics are.
+func diagnosticsSavedWhere(dir string) string {
+	if phoneDiagnosticsInDownloads {
+		return "your Downloads folder as " + filepath.Base(dir) + ".zip"
+	}
+	return dir
+}
+
 // gatherDiagnostics collects what the tick boxes asked for into one new
 // folder on the Desktop (ID6-App-Installer-diagnostics-<time>): report.txt,
 // the preferred available crash dump, and the car's libraries under lib\. Read-only on
@@ -221,7 +233,7 @@ func gatherDiagnostics(target longRunner, choice diagChoice, progress func(strin
 		lines = append(lines, line)
 	}
 	lines = append(lines, copyActionLog(dir))
-	summary = "Saved to " + dir + "\n" + strings.Join(lines, "\n")
+	summary = "Saved to " + diagnosticsSavedWhere(dir) + "\n" + strings.Join(lines, "\n")
 	// The status box is gone after the next action; keep what this pull found beside its files.
 	_ = os.WriteFile(filepath.Join(dir, "pull-summary.txt"), []byte(summary+"\n"), 0o644)
 	return summary, report, nil
