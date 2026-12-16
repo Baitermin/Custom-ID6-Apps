@@ -231,10 +231,12 @@ class CbsListTest(Base):
         self.assertFalse([r for r in self.car.sent() if r.startswith("2E") or r.startswith("31")])
 
     def test_no_car_still_ends(self):
-        self.car = car()
-        self.car.close()
-        p = subprocess.run([str(WORKER), "--host", "127.0.0.1", "--port", str(self.car.port), "--cbs-list"],
-                           cwd=self.dir, capture_output=True, text=True, timeout=60)
+        # A blocked accept can still succeed after close on Linux. Reserve a
+        # loopback port without ever listening, so no simulator can answer.
+        with socket.socket() as absent:
+            absent.bind(("127.0.0.1", 0))
+            p = subprocess.run([str(WORKER), "--host", "127.0.0.1", "--port", str(absent.getsockname()[1]),
+                                "--cbs-list"], cwd=self.dir, capture_output=True, text=True, timeout=60)
         lines = p.stdout.splitlines()
         self.assertEqual(lines[-1], "DONE")
         self.assertTrue(self.starting(lines, "E"))
