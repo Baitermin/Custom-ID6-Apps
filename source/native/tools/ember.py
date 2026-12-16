@@ -11,7 +11,7 @@ NAMES = {
 ACCENTS = {
     "EMBER Bronze": "#E5A365", "Motorsport Red": "#FF525C", "Electric Blue": "#48ADFF",
     "Deep Purple": "#AE89FF", "Emerald Green": "#43D397", "Ice White": "#EDF5FF",
-    "Golden Amber": "#FFBE3F", "Factory Orange": "#F28C00",
+    "Golden Amber": "#FFBE3F", "Factory Orange": "#FF5500",
 }
 BRONZE = ACCENTS["EMBER Bronze"]
 INK, TEXT, DIM = "#060709", "#F5F5F4", "#ABB1BB"
