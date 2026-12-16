@@ -214,13 +214,35 @@ function onAppsDone(r) {
   setStatus(t("appsDone", { version: r.Version }));
   // Another version can have other apps: show its list at once.
   window.goBootstrap().then((data) => {
-    appList = data.Apps || [];
+    appList = (data.Apps || []).map(emberLabel);
     renderAppLists();
     updateButtonStates();
   });
 }
 
 // ---------------- apps / diagnostics lists ----------------
+
+// Keep the signed catalogue's Name and its compatibility notes intact.
+const emberNames = new Map(Object.entries({
+  "MTools": "EMBER Studio",
+  "MBoost": "EMBER Boost",
+  "MShift": "EMBER Shift",
+  "MTemps": "EMBER Thermal",
+  "MLaunch": "EMBER Performance",
+  "MCodes": "EMBER Diagnostics",
+  "MService": "EMBER Service",
+  "SaveDiag": "EMBER Recorder",
+  "MGFlasher": "EMBER Tuning",
+  "MStrobe": "EMBER Lights"
+}));
+function emberLabel(app) {
+  const title = emberNames.get(app.Name);
+  if (!title) return app;
+  const old = app.Name === "SaveDiag" ? "Save Diagnostics" : app.Name;
+  const detail = app.Display || old;
+  const suffix = detail.startsWith(old) ? detail.slice(old.length) : " · " + detail;
+  return { ...app, Display: title + suffix };
+}
 
 let appList = []; // [{Name, Display}]
 let diagSectionList = []; // [{Key, Label}]
@@ -803,7 +825,7 @@ async function boot() {
   wireDiagnostics();
 
   const data = await window.goBootstrap();
-  appList = data.Apps || [];
+  appList = (data.Apps || []).map(emberLabel);
   diagSectionList = data.DiagSections || [];
   await applyLanguage(data.Language || navigator.language || "en");
   applyTheme(data.Theme);
