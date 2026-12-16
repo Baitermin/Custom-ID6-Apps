@@ -5,6 +5,7 @@ Previews: Previews/Fullscreen_header_2026-11-26 (tools/preview_fs_header.py draw
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
+import ember
 
 from system_fonts import FONTS  # Arial installed on this computer (not shipped)
 SS = 3
@@ -98,7 +99,9 @@ def name_header(name):
 
 
 def header_for(app, name):
-    if app in ("BM3", "MGFlasher"):   # the tune apps: "Live Control" + the tune maker's logo as "works with"
+    if app in ember.NAMES:
+        return ember.header(app, W, BAND, SS)
+    if app == "BM3":   # the tune apps: "Live Control" + the tune maker's logo as "works with"
         import tune_page
         return tune_page.header(app)
     if app in NAME_ONLY:

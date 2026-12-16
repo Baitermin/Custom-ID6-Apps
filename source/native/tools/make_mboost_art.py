@@ -21,6 +21,7 @@ import math
 import zipfile
 from pathlib import Path
 
+import ember
 from png_small import check_size, small_png
 from PIL import Image, ImageDraw, ImageFont
 
@@ -43,7 +44,7 @@ ARC_W, ARC_H, UNIT_W, UNIT_H = 62, 290, 96, 26
 # Must match kUnitNames in src/mboost.cpp (the strings gauge_core.c's bd_unit_selected returns).
 UNITS = ["psi", "bar", "kPa", "deg", "°C", "°F", "%", "V", "rpm", "km/h", "mph", "g/s", "L/h"]
 
-CHARCOAL_TOP, CHARCOAL_BOTTOM = (26, 30, 35), (17, 20, 23)
+CHARCOAL_TOP, CHARCOAL_BOTTOM = (32, 33, 37), (11, 12, 15)
 EDGE, HIGHLIGHT, OFF_SEGMENT, WELL = (44, 50, 58), (255, 255, 255, 34), (36, 41, 48), (11, 13, 16)
 
 
@@ -96,7 +97,7 @@ def background():
     for row in range(2):
         for col in range(4):
             tile(big, d, col * (TILE_W + GAP), row * (TILE_H + GAP), TILE_W, TILE_H)
-    tile(big, d, 4 * (TILE_W + GAP), 0, HERO_W, PAGE_H, accent=PALETTE[0])
+    tile(big, d, 4 * (TILE_W + GAP), 0, HERO_W, PAGE_H, accent=ember.BRONZE)
     return finish(big, (PAGE_W, PAGE_H))
 
 
@@ -144,13 +145,17 @@ def dial(colour, step):
     big = Image.new("RGBA", (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(big)
     c = s / 2
-    d.ellipse([2 * SS, 2 * SS, s - 2 * SS, s - 2 * SS], fill=(15, 18, 21, 255), outline=EDGE + (255,), width=SS)
+    d.ellipse([2 * SS, 2 * SS, s - 2 * SS, s - 2 * SS], fill=(6, 7, 9, 255), outline=EDGE + (255,), width=SS)
     r = 37 * SS
     box = [c - r, c - r, c + r, c + r]
     start, sweep = 135, 270
     d.arc(box, start, start + sweep, fill=OFF_SEGMENT + (255,), width=7 * SS)
     if step:
         d.arc(box, start, start + sweep * step / DIAL_STEPS, fill=colour + (255,), width=7 * SS)
+    # Outer index marks separate quarter turns without changing the needle scale.
+    for k in range(5):
+        angle = start + sweep * k / 4
+        d.arc([6*SS, 6*SS, s-6*SS, s-6*SS], angle-2, angle+2, fill=ember.BRONZE, width=3*SS)
     for k in range(DIAL_STEPS + 1):   # ticks
         a = math.radians(start + sweep * k / DIAL_STEPS)
         r0, r1 = 27 * SS, (30 if k % 3 else 32) * SS
