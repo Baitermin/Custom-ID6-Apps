@@ -13,7 +13,7 @@ Branch `ember/design-system` · base `f136362` · source and artwork only
 
 ## Host verification
 
-Linux checks against this branch through `4f9733d`. Commands run under `source/` unless noted. The full suite is not green.
+Linux checks through `9eef554`. After the Baitermin rename, the gallery and icons were regenerated, then the Python, Node, XML label comparison, Go vet and filtered race checks were repeated. The native simulator tests exercised unchanged C/C++ and existing pack inputs. Commands run under `source/` unless noted. The full suite is not green.
 
 | Check | Result |
 |---|---|
@@ -29,9 +29,14 @@ Linux checks against this branch through `4f9733d`. Commands run under `source/`
 
 The four excluded Go cases were `TestTheBuiltInAppsAreACompletePack`, `TestMHDLiveV2FilesAreStagedAndDiffer`, `TestMHDLiveV2HasNoOptionMenu` and `TestEveryMStrobeCarHasItsFilesAndTheyDiffer`.
 
+### Native host outcomes
+
+The continuation from the CBS suite through the final trace check ran 34 commands. 27 succeeded and seven reported failures or missing resources. Passing suites included 92 lighting simulator cases, five Boost MOST cases, four warm-worker cases, 23 diagnostics cases and seven diagnostics MOST cases. These counts describe host simulations only.
+
 ### Native host exceptions
 
 - The service CBS test `test_no_car_still_ends` observed DONE without the expected error record. Transport `test_timeout_is_bounded` measured 2.61 seconds against a 2 second limit. Both failures reproduced with newly compiled workers from unchanged `f136362` in a separate directory. No thresholds or transport logic were changed.
+- One of two trace sink tests failed. In `test_unwritable_output_does_not_stop_receiver`, the path created as a directory had become a regular file before the test called rmdir. This also reproduced in a clean baseline build at `f136362`.
 - MShift screen references require Arial Narrow Bold. The dash screen tests require absent Boost and Thermal image ZIPs and Arial Bold. Both MHD screen suites and the separate MTools accent page comparison require Arial. Baitermin uses Liberation Sans for its own Linux renders. It does not substitute a different typeface for those upstream comparisons.
 
 ## Target status
