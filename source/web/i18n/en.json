@@ -1,4 +1,10 @@
 {
+  "artCustom": "Baitermin ID6 · customised artwork · built in",
+  "artStock": "CalgonDD · original artwork · built in",
+  "artDownload": "CalgonDD · signed download · original apps",
+  "artUnknown": "Built-in artwork · unknown or mixed",
+  "artNone": "No app package selected",
+  "artSwitch": "CalgonDD downloads use original artwork. Selecting one replaces the Baitermin design for future installs.",
   "subtitle": "MCodes · MBoost · MHDLive · MShift · MStrobe",
   "menuFile": "File",
   "menuExit": "Exit",

@@ -148,7 +148,7 @@ function wireMenus() {
 // ---------------- app downloads (newer app files from the latest GitHub release) ----------------
 
 function showAppsBar(text, mode) {
-  el("apps-bar-text").textContent = text;
+  el("apps-bar-text").textContent = text + (mode ? " " + t("artSwitch") : "");
   el("action-apps-download").hidden = mode !== "download";
   el("apps-version-list").hidden = el("action-apps-use").hidden = mode !== "choose";
   el("apps-bar").hidden = false;
@@ -186,7 +186,9 @@ function onAppsVersions(r) {
   for (const v of versions) {
     const o = document.createElement("option");
     o.value = v;
-    o.textContent = v === r.BuiltIn ? t("appsBuiltIn", { version: v }) : v;
+    o.textContent = v === r.BuiltIn
+      ? t("appsBuiltIn", { version: v }) + " · " + sourceLabel(state.builtInSource)
+      : "CalgonDD · " + v;
     o.selected = v === r.Using;
     list.appendChild(o);
   }
@@ -212,9 +214,12 @@ function onAppsDone(r) {
   }
   el("apps-bar").hidden = true;
   setStatus(t("appsDone", { version: r.Version }));
-  // Another version can have other apps: show its list at once.
+  refreshCatalogue();
+}
+
+function refreshCatalogue() {
   window.goBootstrap().then((data) => {
-    appList = (data.Apps || []).map(emberLabel);
+    setCatalogue(data);
     renderAppLists();
     updateButtonStates();
   });
@@ -224,24 +229,31 @@ function onAppsDone(r) {
 
 // Keep the signed catalogue's Name and its compatibility notes intact.
 const emberNames = new Map(Object.entries({
-  "MTools": "Baitermin Studio",
-  "MBoost": "Baitermin Boost",
-  "MShift": "Baitermin Shift",
-  "MTemps": "Baitermin Thermal",
-  "MLaunch": "Baitermin Performance",
-  "MCodes": "Baitermin Diagnostics",
-  "MService": "Baitermin Service",
-  "SaveDiag": "Baitermin Recorder",
-  "MGFlasher": "Baitermin Tuning",
-  "MStrobe": "Baitermin Lights"
+  "MTools": "MTools",
+  "MBoost": "MBoost",
+  "MShift": "MShift",
+  "MTemps": "MTemps",
+  "MLaunch": "MLaunch",
+  "MCodes": "MCodes",
+  "MService": "MService",
+  "SaveDiag": "Save Diagnostics",
+  "MGFlasher": "MGFlasher",
+  "MStrobe": "MStrobe"
 }));
 function emberLabel(app) {
-  const title = emberNames.get(app.Name);
-  if (!title) return app;
-  const old = app.Name === "SaveDiag" ? "Save Diagnostics" : app.Name;
-  const detail = app.Display || old;
-  const suffix = detail.startsWith(old) ? detail.slice(old.length) : " · " + detail;
-  return { ...app, Display: title + suffix };
+  return emberNames.has(app.Name) ? { ...app, Artwork: "Baitermin" } : app;
+}
+
+function sourceLabel(source) {
+  return t(({ custom: "artCustom", stock: "artStock", download: "artDownload", none: "artNone" })[source] || "artUnknown");
+}
+
+function setCatalogue(data) {
+  state.builtInSource = data.BuiltInSource;
+  state.appsSource = data.AppsSource;
+  state.appsVersion = data.AppsVersion;
+  const items = data.Apps || [];
+  appList = data.AppsSource === "custom" ? items.map(emberLabel) : items;
 }
 
 let appList = []; // [{Name, Display}]
@@ -274,6 +286,7 @@ const MHDLIVE_LOOK_KEY = "mhdliveLook";
 // present keep whatever the user ticked/unticked rather than resetting to
 // the first-render default.
 function renderAppLists() {
+  el("apps-origin").textContent = [sourceLabel(state.appsSource), state.appsVersion].filter(Boolean).join(" · ");
   for (const [containerId, prefix] of [["install-apps", "install"], ["uninstall-apps", "uninstall"]]) {
     const container = el(containerId);
     const previous = {};
@@ -288,6 +301,13 @@ function renderAppLists() {
       const checked = hasPrevious ? !!previous[app.Name] : false;
       label.innerHTML = `<input type="checkbox" data-app="${app.Name}"${checked ? " checked" : ""}><span></span>`;
       label.querySelector("span").textContent = app.Display;
+      if (prefix === "install" && app.Artwork === "Baitermin") {
+        const badge = document.createElement("small");
+        badge.className = "art-mark";
+        badge.textContent = "B";
+        badge.title = "Baitermin ID6";
+        label.appendChild(badge);
+      }
       // An app from a newer release that needs code this installer lacks (applist.go "needs"): shown, not tickable.
       if (prefix === "install" && app.Needs) {
         const box = label.querySelector("input");
@@ -791,6 +811,9 @@ window.__ipcEvent = function (kind, payload) {
     case "appsprogress":
       setStatus(t("appsDownloading", { pct: payload.Percent }));
       break;
+    case "appsreset":
+      refreshCatalogue();
+      break;
     case "appsdone":
       onAppsDone(payload);
       break;
@@ -825,7 +848,7 @@ async function boot() {
   wireDiagnostics();
 
   const data = await window.goBootstrap();
-  appList = (data.Apps || []).map(emberLabel);
+  setCatalogue(data);
   diagSectionList = data.DiagSections || [];
   await applyLanguage(data.Language || navigator.language || "en");
   applyTheme(data.Theme);

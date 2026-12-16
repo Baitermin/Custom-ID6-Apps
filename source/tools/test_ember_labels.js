@@ -13,14 +13,24 @@ for (const item of require("../apps.json")) {
   const result = project(app);
   assert.equal(result.Name, app.Name);
   assert.equal(result.Needs, app.Needs);
-  if (result.Display === app.Display) continue;
+  assert.equal(result.Display, app.Display);
+  if (result === app) continue;
   changed++;
-  assert.match(result.Display, /^Baitermin /);
+  assert.equal(result.Artwork, "Baitermin");
   const old = item.name === "SaveDiag" ? "Save Diagnostics" : item.name;
   assert.ok(result.Display.endsWith(app.Display.slice(old.length)));
 }
 assert.equal(changed, 10);
 const unknown = { Name: "Other", Display: "Future app" };
 assert.equal(project(unknown), unknown);
-assert.equal(project({ Name: "MCodes", Display: "Fehlercodes" }).Display, "Baitermin Diagnostics · Fehlercodes");
+assert.equal(project({ Name: "MCodes", Display: "Fehlercodes" }).Display, "Fehlercodes");
 console.log("Baitermin installer labels and compatibility notes passed");
+const setCatalogue = vm.runInContext("setCatalogue", context);
+const Apps = [Object.freeze({ Name: "MBoost", Display: "MBoost" })];
+for (const AppsSource of ["custom", "download", "stock", "custom", "unknown", "none", undefined]) {
+  setCatalogue({ Apps, AppsSource });
+  const result = vm.runInContext("appList[0]", context);
+  assert.equal(result.Display, "MBoost");
+  assert.equal(result.Artwork, AppsSource === "custom" ? "Baitermin" : undefined);
+  assert.equal(result.Name, "MBoost");
+}
