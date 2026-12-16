@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <pluginApps>
-  <pluginApp applicationType="VehicleInformation" applicationWeight="226" text="Baitermin Thermal">
+  <pluginApp applicationType="VehicleInformation" applicationWeight="226" text="MTemps">
     <entryButton id="1" action="10" previewModel="950">
       <properties>
         <property id="23" value="2" />
@@ -285,7 +285,7 @@
       <imageIdModel id="951" imageId="59000" />
     </models>
     <hmiStates>
-      <hmiState id="100" text="Baitermin Thermal">
+      <hmiState id="100" text="MTemps">
         <optionComponents>
           <button id="30" action="40" text="Temperature units" />
           <button id="31" action="43" text="Target temperatures" />

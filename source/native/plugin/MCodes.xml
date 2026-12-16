@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <pluginApps>
-  <pluginApp applicationType="VehicleInformation" applicationWeight="234" text="Baitermin Diagnostics">
+  <pluginApp applicationType="VehicleInformation" applicationWeight="234" text="MCodes">
     <entryButton id="1" action="10" previewModel="120">
       <properties>
         <property id="23" value="2" />
@@ -63,7 +63,7 @@
       <imageIdModel id="126" imageId="55998" />
     </models>
     <hmiStates>
-      <hmiState id="100" text="Baitermin Diagnostics">
+      <hmiState id="100" text="MCodes">
         <components>
           <image id="299" model="126">
             <properties>
@@ -234,7 +234,7 @@
           </button>
         </components>
       </hmiState>
-      <hmiState id="106" text="Baitermin Diagnostics">
+      <hmiState id="106" text="MCodes">
         <components>
           <image id="260" model="121">
             <properties>

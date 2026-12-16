@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <pluginApps>
-  <pluginApp applicationType="VehicleInformation" applicationWeight="228" text="Baitermin Shift">
+  <pluginApp applicationType="VehicleInformation" applicationWeight="228" text="MShift">
     <entryButton id="1" action="10" previewModel="120">
       <properties>
         <property id="23" value="2" />
@@ -57,7 +57,7 @@
       <imageIdModel id="121" imageId="55950" />
     </models>
     <hmiStates>
-      <hmiState id="100" text="Baitermin Shift">
+      <hmiState id="100" text="MShift">
         <optionComponents>
           <button id="30" action="40" text="Shift light setting" />
           <button id="31" action="46" text="Speed units" />
@@ -303,7 +303,7 @@
           <button id="322" action="97" text="km/h" />
         </components>
       </hmiState>
-      <hmiState id="106" text="Baitermin Shift">
+      <hmiState id="106" text="MShift">
         <components>
           <image id="260" model="121">
             <properties>

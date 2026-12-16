@@ -233,8 +233,9 @@ RANGE_PALETTES = (0, 1, 3, 7)
 RANGE_VERTICAL = (0, 1, 3, 7, 8)
 
 
-def build():
-    images = {56300: background(), 55500: strip(False), 58399: strip(True)}
+def gauge_images():
+    """Font-independent layers, also used by the resource-only build."""
+    images = {56300: background()}
     for p, colour in enumerate(COLORS):
         if p not in RANGE_PALETTES:
             continue
@@ -255,6 +256,12 @@ def build():
         for step in range(1, STEPS + 1):
             images[55300 + p * STEPS + step] = hero_arc(colours, step)
     images[55300] = hero_arc([OFF_SEGMENT] * STEPS, 0)
+    return images
+
+
+def build():
+    images = gauge_images()
+    images.update({55500: strip(False), 58399: strip(True)})
     for k, unit in enumerate(UNITS):
         images[55450 + k] = unit_picture(unit)
 

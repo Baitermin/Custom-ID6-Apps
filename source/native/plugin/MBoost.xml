@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <pluginApps>
-  <pluginApp applicationType="VehicleInformation" applicationWeight="235" text="Baitermin Boost">
+  <pluginApp applicationType="VehicleInformation" applicationWeight="235" text="MBoost">
     <entryButton id="1" action="10" previewModel="950">
       <properties>
         <property id="23" value="2" />
@@ -694,7 +694,7 @@
       <imageIdModel id="951" imageId="59000" />
     </models>
     <hmiStates>
-      <hmiState id="100" text="Baitermin Boost">
+      <hmiState id="100" text="MBoost">
         <optionComponents>
           <button id="33" action="520" text="MBoost settings" />
         </optionComponents>

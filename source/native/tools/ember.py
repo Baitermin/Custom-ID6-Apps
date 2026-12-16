@@ -2,10 +2,10 @@
 from pathlib import Path
 
 NAMES = {
-    "MTools": "Baitermin Studio", "MBoost": "Baitermin Boost", "MShift": "Baitermin Shift",
-    "MTemps": "Baitermin Thermal", "MLaunch": "Baitermin Performance", "MCodes": "Baitermin Diagnostics",
-    "MService": "Baitermin Service", "SaveDiag": "Baitermin Recorder", "MGFlasher": "Baitermin Tuning",
-    "MStrobe": "Baitermin Lights",
+    "MTools": "MTools", "MBoost": "MBoost", "MShift": "MShift",
+    "MTemps": "MTemps", "MLaunch": "MLaunch", "MCodes": "MCodes",
+    "MService": "MService", "SaveDiag": "Save Diagnostics", "MGFlasher": "MGFlasher",
+    "MStrobe": "MStrobe",
 }
 # Design swatches only. Factory restoration remains a separate native operation.
 ACCENTS = {
@@ -31,20 +31,26 @@ def font(size, bold=True):
 
 
 def header(app, width, height, scale):
+    """Use the reviewed raster so source fonts cannot move the title on rebuild."""
+    from PIL import Image
+    path = Path(__file__).resolve().parents[1] / "art/ember/headers" / (app + ".png")
+    with Image.open(path) as im:
+        if im.size != (width, height):
+            raise ValueError(f"{app}: wrong header geometry")
+        return im.convert("RGBA")
+
+
+def badge():
     from PIL import Image, ImageDraw
-    s = scale
-    im = Image.new("RGBA", (width*s, height*s))
+    s = 4
+    im = Image.new("RGBA", (144*s, 44*s))
     draw = ImageDraw.Draw(im)
+    draw.line((2*s, 11*s, 2*s, 33*s), "#59534F", s)
     for colour, points in [
         (BRONZE, [(25,9),(49,9),(55,14),(53,20),(48,22),(52,25),(50,31),(44,35),(17,35)]),
         (0, [(32,14),(45,14),(43,19),(30,19)]),
         (0, [(29,24),(42,24),(40,30),(27,30)]),
     ]:
-        draw.polygon([(x*s, y*s) for x, y in points], fill=colour)
-    face = font(28*s)
-    draw.text((70*s,32*s), "Baitermin", font=face, anchor="ls", fill=BRONZE)
-    x = 81*s + draw.textlength("Baitermin", font=face)
-    draw.text((x,32*s), NAMES[app].split(" ", 1)[1], font=face, anchor="ls", fill=TEXT)
-    if app == "MGFlasher":
-        draw.text(((width-20)*s, 30*s), "works with MG Flasher", font=font(21*s), anchor="rs", fill=DIM)
-    return im.resize((width, height), Image.Resampling.LANCZOS)
+        draw.polygon([((5+x*.66)*s, (8+y*.66)*s) for x, y in points], fill=colour)
+    draw.text((47*s, 29*s), "Baitermin", font=font(19*s), anchor="ls", fill=BRONZE)
+    return im.resize((144, 44), Image.Resampling.LANCZOS)

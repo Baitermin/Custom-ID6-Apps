@@ -3,7 +3,6 @@
 iDrive lists apps by applicationWeight, higher first. Weights are handed out from TOP down in alphabetical
 order (case-insensitive), one per app.
 Usage: python tools/set_list_order.py [--check]"""
-from ember import NAMES
 import re
 import sys
 from pathlib import Path
@@ -46,20 +45,12 @@ def main(check):
             raw = path.read_bytes().decode("utf-8")
             new, n = re.subn(r'(<pluginApp\b[^>]*\bapplicationWeight=")\d+(")', rf"\g<1>{weight}\g<2>", raw, count=1)
             assert n == 1, path
-            # Keep upstream order and identifiers. Apply display aliases after generation.
-            if app in NAMES:
-                new, count = re.subn(r'(<pluginApp\b[^>]*?\btext=")[^"]*(")',
-                                     rf"\g<1>{NAMES[app]}\g<2>", new, count=1)
-                assert count == 1, path
-                original = "Save Diagnostics" if app == "SaveDiag" else app
-                new = re.sub(r'(<hmiState\b[^>]*?\btext=")' + re.escape(original) + '"',
-                             rf'\g<1>{NAMES[app]}"', new)
             if new != raw:
                 wrong.append(f"{path.relative_to(NATIVE)} -> {weight}")
                 if not check:
                     path.write_bytes(new.encode("utf-8"))
     if check and wrong:
-        print("unexpected list weights or display names:", *wrong, sep="\n  ")
+        print("not in alphabetical order:", *wrong, sep="\n  ")
         return 1
     print("changed:" if wrong else "already in order", *wrong, sep="\n  ")
     return 0

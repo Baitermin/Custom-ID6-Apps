@@ -36,7 +36,7 @@ class EmberPresentation(unittest.TestCase):
                 self.assertIsNotNone(entry.find("entryButton").get("previewModel"))
         with ZipFile(NATIVE / "plugin/MTools_ALL_Texts.zip") as archive:
             for name in archive.namelist():
-                self.assertEqual(archive.read(name).splitlines()[0], b"1=Baitermin Studio")
+                self.assertEqual(archive.read(name).splitlines()[0], b"1=MTools")
 
     def test_images(self):
         for app in ember.NAMES:

@@ -2,9 +2,10 @@
 
 `FONTS / "arialbd.ttf"` gives the installed file: C:/Windows/Fonts on Windows, or the macOS name under
 /System/Library/Fonts/Supplemental (or /Library/Fonts) on a Mac."""
+import os
 from pathlib import Path
 
-WINDOWS = Path("C:/Windows/Fonts")
+WINDOWS = Path(os.environ.get("ID6_FONT_DIR", "C:/Windows/Fonts"))
 MAC_FOLDERS = (Path("/System/Library/Fonts/Supplemental"), Path("/Library/Fonts"))
 MAC_NAMES = {"arial.ttf": "Arial.ttf", "arialbd.ttf": "Arial Bold.ttf", "ARIALNB.TTF": "Arial Narrow Bold.ttf"}
 

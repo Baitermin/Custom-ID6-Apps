@@ -3,6 +3,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 import ember
+import sys
+import make_mapps
 import plain_page
 import preview
 
@@ -23,24 +25,48 @@ ICONS = {
 
 def hover(app):
     im = Image.new("RGB", (preview.WIDTH, preview.HEIGHT), ember.INK)
-    d = ImageDraw.Draw(im)
     icon = Image.new("RGBA", (384, 384))
     for line in ICONS[app]:
         points = [tuple(int(v)*12 for v in pair.split(",")) for pair in line.split()]
         ImageDraw.Draw(icon).line(points, ember.BRONZE, 21, joint="curve")
     im.paste(icon.resize((128, 128), Image.Resampling.LANCZOS), (210, 105),
              icon.getchannel("A").resize((128, 128), Image.Resampling.LANCZOS))
-    for text, y, size, colour in [("Baitermin", 288, 23, ember.BRONZE),
-                                  (ember.NAMES[app].split()[1], 340, 54, ember.TEXT)]:
-        d.text((274, y), text, font=ember.font(size), fill=colour, anchor="mm")
+    title = ember.header(app, 1280, 44, 3).crop((0, 0, 600, 44))
+    title = title.crop(title.getbbox())
+    im.paste(title, ((im.width-title.width)//2, 290), title)
     return im
+
+
+def make_header(app):
+    # Use the public M artwork, never a private tuning logo or a previously branded pack.
+    from baitermin_inputs import PLUGIN, upstream
+    from baitermin_resources import index
+    data = upstream(PLUGIN / (app + "_screen.pak"))
+    offset, _ = index(data)[55997]
+    x, y, pic, _ = make_mapps.read_picture(memoryview(data).cast("I"), offset+1)
+    result = Image.new("RGBA", (1280, 44))
+    # Save Diagnostics has a descender on the last row. Leave one clear row.
+    result.alpha_composite(pic.convert("RGBA"), (x, min(y, 43-pic.height)))
+    if app == "MGFlasher":
+        # Keep the original right-side compatibility credit.
+        result.paste(0, (0, 0, 600, 44))
+        mark = make_header("MTools").crop((0, 0, 89, 44))
+        result.alpha_composite(mark)
+        ImageDraw.Draw(result).text((91, 34), "GFlasher", font=ember.font(34), fill="#ECF0F4", anchor="ls")
+    end = result.crop((0, 0, 600, 44)).getbbox()[2]
+    result.alpha_composite(ember.badge(), (end+13, 0))
+    return result
 
 
 if __name__ == "__main__":
     native = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(native.parent / "tools"))
     out = native / "art/ember"
     out.mkdir(exist_ok=True)
+    headers = out / "headers"
+    headers.mkdir(exist_ok=True)
     for app in ember.NAMES:
+        make_header(app).save(headers / (app+".png"), optimize=True)
         hover(app).save(out / (app+".png"), optimize=True)
     images = native / "mtools/package/images"
     (images / "59000.png").write_bytes((out / "MTools.png").read_bytes())
