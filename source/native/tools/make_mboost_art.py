@@ -108,8 +108,8 @@ def segment(d, box, colour, lit):
         return
     d.rounded_rectangle(box, 2 * SS, fill=colour + (255,))
     # brighter top edge and a slightly darker lower half: an LED look
-    d.rectangle([x0 + SS, y0 + SS, x1 - SS, y0 + 2 * SS], fill=lighter(colour, 0.45) + (255,))
-    d.rectangle([x0 + SS, (y0 + y1) // 2 + SS, x1 - SS, y1 - SS], fill=darker(colour, 0.12) + (255,))
+    d.rectangle([x0 + SS, y0 + SS, x1 - SS, y0 + 2 * SS], fill=lighter(colour, 0.28) + (255,))
+    d.rectangle([x0 + SS, (y0 + y1) // 2 + SS, x1 - SS, y1 - SS], fill=darker(colour, 0.22) + (255,))
 
 
 def hbar(colours, lit):
@@ -190,7 +190,7 @@ def hero_arc(colours, lit):
         a = math.radians(half - k * (span + gap) + gap / 2)
         r0, r1 = radius + 6 * SS, radius + 11 * SS
         d.line([(cx + r0 * math.cos(a), cy + r0 * math.sin(a)), (cx + r1 * math.cos(a), cy + r1 * math.sin(a))],
-               fill=(120, 130, 142, 255), width=SS)
+               fill=ember.DIM, width=2 * SS)
     if lit:
         a = math.radians(half - lit * (span + gap) + gap)
         r0, r1 = radius - 9 * SS, radius + 12 * SS

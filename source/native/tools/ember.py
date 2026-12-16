@@ -43,4 +43,6 @@ def header(app, width, height, scale):
     draw.text((70*s,32*s), "EMBER", font=face, anchor="ls", fill=BRONZE)
     x = 81*s + draw.textlength("EMBER", font=face)
     draw.text((x,32*s), NAMES[app].split(" ", 1)[1], font=face, anchor="ls", fill=TEXT)
+    if app == "MGFlasher":
+        draw.text(((width-20)*s, 30*s), "works with MG Flasher", font=font(21*s), anchor="rs", fill=DIM)
     return im.resize((width, height), Image.Resampling.LANCZOS)
