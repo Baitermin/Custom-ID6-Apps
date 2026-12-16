@@ -47,6 +47,9 @@ def picture(app_name, make_default):
     """The owner's own preview (art/previews/<app_name>.png, any size: it is fitted
     to 549x484 on the dark background) if present, else make_default()."""
     import os
+    import ember
+    if app_name in ember.NAMES:
+        return Image.open(CUSTOM.parent / "ember" / f"{app_name}.png").convert("RGBA")
     path = PRIVATE / f"{app_name}.png"
     if not path.is_file() or os.environ.get("ID6_PUBLIC") == "1":
         path = CUSTOM / f"{app_name}.png"
