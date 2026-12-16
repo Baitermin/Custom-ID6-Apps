@@ -134,7 +134,7 @@
       <imageIdModel id="951" imageId="59000" />
     </models>
     <hmiStates>
-      <hmiState id="100" text="MService">
+      <hmiState id="100" text="EMBER Service">
         <components>
           <image id="299" model="126">
             <properties>
@@ -818,7 +818,7 @@
           </button>
         </components>
       </hmiState>
-      <hmiState id="196" text="MService">
+      <hmiState id="196" text="EMBER Service">
         <components>
           <image id="960" model="951">
             <properties>

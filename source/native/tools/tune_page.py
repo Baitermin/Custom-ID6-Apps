@@ -19,6 +19,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
 import fs_tiles
+import ember
 
 NATIVE = Path(__file__).resolve().parents[1]
 W, BAND = 1280, 44
@@ -64,6 +65,8 @@ def logo(path, height):
 
 
 def header(app):
+    if app in ember.NAMES:
+        return ember.header(app, W, BAND, 3)
     kind = APP_KIND[app]
     t = THEME[kind]
     im = Image.new("RGBA", (W, BAND), (0, 0, 0, 0))

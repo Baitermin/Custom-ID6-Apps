@@ -63,7 +63,7 @@
       <imageIdModel id="126" imageId="55998" />
     </models>
     <hmiStates>
-      <hmiState id="100" text="MCodes">
+      <hmiState id="100" text="EMBER Diagnostics">
         <components>
           <image id="299" model="126">
             <properties>
@@ -234,7 +234,7 @@
           </button>
         </components>
       </hmiState>
-      <hmiState id="106" text="MCodes">
+      <hmiState id="106" text="EMBER Diagnostics">
         <components>
           <image id="260" model="121">
             <properties>

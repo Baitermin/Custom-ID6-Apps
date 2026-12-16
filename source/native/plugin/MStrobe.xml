@@ -97,7 +97,7 @@
       <imageIdModel id="126" imageId="55998" />
     </models>
     <hmiStates>
-      <hmiState id="100" text="MStrobe">
+      <hmiState id="100" text="EMBER Lights">
         <optionComponents>
           <button id="290" action="90" text="Button 1: choose pattern" />
           <button id="291" action="91" text="Button 2: choose pattern" />

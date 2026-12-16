@@ -693,7 +693,7 @@
       <imageIdModel id="951" imageId="59000" />
     </models>
     <hmiStates>
-      <hmiState id="100" text="MBoost">
+      <hmiState id="100" text="EMBER Boost">
         <optionComponents>
           <button id="33" action="520" text="MBoost settings" />
         </optionComponents>

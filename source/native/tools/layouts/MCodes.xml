@@ -50,7 +50,7 @@
       <imageIdModel id="121" imageId="57020" />
     </models>
     <hmiStates>
-      <hmiState id="100" text="MCodes">
+      <hmiState id="100" text="EMBER Diagnostics">
         <components>
           <button id="400" action="30" text="Engine Fault Codes">
             <properties>
@@ -295,7 +295,7 @@
           </label>
         </components>
       </hmiState>
-      <hmiState id="106" text="MCodes">
+      <hmiState id="106" text="EMBER Diagnostics">
         <components>
           <image id="260" model="121">
             <properties>

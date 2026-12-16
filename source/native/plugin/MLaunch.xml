@@ -30,7 +30,7 @@
       <imageIdModel id="951" imageId="59000" />
     </models>
     <hmiStates>
-      <hmiState id="100" text="MLaunch">
+      <hmiState id="100" text="EMBER Performance">
         <optionComponents>
           <button id="30" action="45" text="Units: mph" />
           <button id="31" action="46" text="Units: km/h" />

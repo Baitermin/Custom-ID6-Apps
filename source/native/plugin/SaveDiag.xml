@@ -18,7 +18,7 @@
       <imageIdModel id="951" imageId="59000" />
     </models>
     <hmiStates>
-      <hmiState id="100" text="Save Diagnostics">
+      <hmiState id="100" text="EMBER Recorder">
         <components>
           <image id="299" model="126">
             <properties>

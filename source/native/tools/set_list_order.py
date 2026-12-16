@@ -51,6 +51,9 @@ def main(check):
                 new, count = re.subn(r'(<pluginApp\b[^>]*?\btext=")[^"]*(")',
                                      rf"\g<1>{NAMES[app]}\g<2>", new, count=1)
                 assert count == 1, path
+                original = "Save Diagnostics" if app == "SaveDiag" else app
+                new = re.sub(r'(<hmiState\b[^>]*?\btext=")' + re.escape(original) + '"',
+                             rf'\g<1>{NAMES[app]}"', new)
             if new != raw:
                 wrong.append(f"{path.relative_to(NATIVE)} -> {weight}")
                 if not check:

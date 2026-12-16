@@ -285,7 +285,7 @@
       <imageIdModel id="951" imageId="59000" />
     </models>
     <hmiStates>
-      <hmiState id="100" text="MTemps">
+      <hmiState id="100" text="EMBER Thermal">
         <optionComponents>
           <button id="30" action="40" text="Temperature units" />
           <button id="31" action="43" text="Target temperatures" />

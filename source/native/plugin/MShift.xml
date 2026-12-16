@@ -58,7 +58,7 @@
       <imageIdModel id="126" imageId="55998" />
     </models>
     <hmiStates>
-      <hmiState id="100" text="MShift">
+      <hmiState id="100" text="EMBER Shift">
         <optionComponents>
           <button id="30" action="40" text="Shift light setting" />
           <button id="31" action="46" text="Speed units" />
@@ -104,7 +104,7 @@
           <button id="322" action="97" text="km/h" />
         </components>
       </hmiState>
-      <hmiState id="106" text="MShift">
+      <hmiState id="106" text="EMBER Shift">
         <components>
           <image id="260" model="121">
             <properties>
