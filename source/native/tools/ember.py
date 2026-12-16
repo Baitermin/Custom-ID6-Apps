@@ -1,19 +1,19 @@
-"""EMBER presentation tokens. Keys are stable plugin names, never install aliases."""
+"""Baitermin presentation tokens. Keys are stable plugin names, never install aliases."""
 from pathlib import Path
 
 NAMES = {
-    "MTools": "EMBER Studio", "MBoost": "EMBER Boost", "MShift": "EMBER Shift",
-    "MTemps": "EMBER Thermal", "MLaunch": "EMBER Performance", "MCodes": "EMBER Diagnostics",
-    "MService": "EMBER Service", "SaveDiag": "EMBER Recorder", "MGFlasher": "EMBER Tuning",
-    "MStrobe": "EMBER Lights",
+    "MTools": "Baitermin Studio", "MBoost": "Baitermin Boost", "MShift": "Baitermin Shift",
+    "MTemps": "Baitermin Thermal", "MLaunch": "Baitermin Performance", "MCodes": "Baitermin Diagnostics",
+    "MService": "Baitermin Service", "SaveDiag": "Baitermin Recorder", "MGFlasher": "Baitermin Tuning",
+    "MStrobe": "Baitermin Lights",
 }
 # Design swatches only. Factory restoration remains a separate native operation.
 ACCENTS = {
-    "EMBER Bronze": "#E5A365", "Motorsport Red": "#FF525C", "Electric Blue": "#48ADFF",
+    "Baitermin Bronze": "#E5A365", "Motorsport Red": "#FF525C", "Electric Blue": "#48ADFF",
     "Deep Purple": "#AE89FF", "Emerald Green": "#43D397", "Ice White": "#EDF5FF",
     "Golden Amber": "#FFBE3F", "Factory Orange": "#FF5500",
 }
-BRONZE = ACCENTS["EMBER Bronze"]
+BRONZE = ACCENTS["Baitermin Bronze"]
 INK, TEXT, DIM = "#060709", "#F5F5F4", "#ABB1BB"
 
 
@@ -35,13 +35,15 @@ def header(app, width, height, scale):
     s = scale
     im = Image.new("RGBA", (width*s, height*s))
     draw = ImageDraw.Draw(im)
-    for i, length in enumerate((34, 24, 30)):
-        x, y = 24 - i*3, 10 + i*9
-        draw.polygon([(a*s, b*s) for a, b in ((x,y), (x+length,y), (x+length-3,y+6), (x-3,y+6))],
-                     fill=BRONZE)
+    for colour, points in [
+        (BRONZE, [(25,9),(49,9),(55,14),(53,20),(48,22),(52,25),(50,31),(44,35),(17,35)]),
+        (0, [(32,14),(45,14),(43,19),(30,19)]),
+        (0, [(29,24),(42,24),(40,30),(27,30)]),
+    ]:
+        draw.polygon([(x*s, y*s) for x, y in points], fill=colour)
     face = font(28*s)
-    draw.text((70*s,32*s), "EMBER", font=face, anchor="ls", fill=BRONZE)
-    x = 81*s + draw.textlength("EMBER", font=face)
+    draw.text((70*s,32*s), "Baitermin", font=face, anchor="ls", fill=BRONZE)
+    x = 81*s + draw.textlength("Baitermin", font=face)
     draw.text((x,32*s), NAMES[app].split(" ", 1)[1], font=face, anchor="ls", fill=TEXT)
     if app == "MGFlasher":
         draw.text(((width-20)*s, 30*s), "works with MG Flasher", font=font(21*s), anchor="rs", fill=DIM)

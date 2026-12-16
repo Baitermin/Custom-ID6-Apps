@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <pluginApps>
-  <pluginApp applicationType="VehicleInformation" applicationWeight="230" text="EMBER Performance">
+  <pluginApp applicationType="VehicleInformation" applicationWeight="230" text="Baitermin Performance">
     <entryButton id="1" action="10" previewModel="950">
       <properties>
         <property id="23" value="2" />
@@ -49,7 +49,7 @@
       <imageIdModel id="951" imageId="59000" />
     </models>
     <hmiStates>
-      <hmiState id="100" text="EMBER Performance">
+      <hmiState id="100" text="Baitermin Performance">
         <optionComponents>
           <button id="30" action="41" text="0–60 mph" />
           <button id="31" action="42" text="60–130 mph" />

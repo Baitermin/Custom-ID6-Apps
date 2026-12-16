@@ -54,7 +54,7 @@ def render(app):
         label(1248, 33, "F20   /   120i     •     B48   GEN 1", 18, DIM, "r")
     for y in (63, 440):
         d.line((32, y, 1248, y), RULE)
-    label(32, 460, "E M B E R   C L I Q U E", 15, DIM)
+    label(32, 460, "Baitermin   /   CLIQUE", 15, DIM)
     label(1248, 460, "DESIGN PREVIEW    /    SIMULATED DATA", 16, A, "r")
 
     if app == "MTools":

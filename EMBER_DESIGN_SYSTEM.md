@@ -1,4 +1,4 @@
-# EMBER ID6 · EMBER CLIQUE
+# Baitermin ID6 · Baitermin CLIQUE
 
 Design for one quick glance and one obvious controller selection. Keep the primary reading still as values change. Use the same visual identity at launch, in the list and on the installer.
 
@@ -8,7 +8,7 @@ Design for one quick glance and one obvious controller selection. Keep the prima
 
 At 1280 × 480 reserve the existing 44 px native header band. Keep additional status text separate from the wordmark. The concepts use 32 px outer margins, 12–16 px gutters, 24 px internal padding and a 4 px baseline grid. Their extra footer and vehicle caption identify the study only. Retain the application's production coordinates and controller order.
 
-Use Arial Bold with Liberation Sans Bold for Linux EMBER rendering. Use 28 px in the header, 23–26 px for selections, 18–22 px for secondary labels and 42–100 px for driving readings. Reserve 138 px for the central gear in the Shift concept. Keep units adjacent and align numeric columns. Use fixed-width cells for live digits and an explicit unavailable state for missing data. Never present missing data as zero.
+Use Arial Bold with Liberation Sans Bold for Linux Baitermin rendering. Use 28 px in the header, 23–26 px for selections, 18–22 px for secondary labels and 42–100 px for driving readings. Reserve 138 px for the central gear in the Shift concept. Keep units adjacent and align numeric columns. Use fixed-width cells for live digits and an explicit unavailable state for missing data. Never present missing data as zero.
 
 ## Palette
 
@@ -28,7 +28,7 @@ The palette in [ember.py](source/native/tools/ember.py) supplies preview swatche
 
 | Design choice | Reference | Design choice | Reference |
 |---|---|---|---|
-| EMBER Bronze | #E5A365 | Motorsport Red | #FF525C |
+| Baitermin Bronze | #E5A365 | Motorsport Red | #FF525C |
 | Electric Blue | #48ADFF | Deep Purple | #AE89FF |
 | Emerald Green | #43D397 | Ice White | #EDF5FF |
 | Golden Amber | #FFBE3F | Factory Orange | #FF5500 |
@@ -38,7 +38,7 @@ Keep warning red independent of any preset. Use text and shape to communicate fo
 
 ## Components
 
-- **Mark** — Three slanted horizontal cuts form the E. Follow with bronze EMBER and a white application name. Never recolour third-party logos. Retain MG Flasher compatibility attribution.
+- **Mark** — Two angular counters form a slanted B. Follow with bronze Baitermin and a white application name. Never recolour third-party logos. Retain MG Flasher compatibility attribution.
 - **Icons** — Simple line drawings on a 32-unit grid, supersampled into a 128 px symbol. The iDrive list uses a static 549 × 484 image. No vehicle values, animation or data acquisition on hover.
 - **Focus** — Use one bright 3 px outline, a left bar and warm inset shading in concepts. Keep the existing iDrive ring and active badge models. Turning moves focus, pressing selects and BACK returns through the existing hierarchy. Do not rely on touch, colour alone or small gestures.
 - **Buttons** — A 76 px concept row has a left label and a right-aligned value. A selected item remains distinct from an enabled function. Keep unavailable actions dim with a reason. Do not remove any confirmation, tune question or restart warning.
@@ -49,45 +49,45 @@ Keep warning red independent of any preset. Use text and shape to communicate fo
 
 These PNGs are design proposals, including proposed layouts, swatches and sample rows. They share the real header generator and selected art helpers. They do not establish native behaviour. Lights uses the repository's M140i illustration as an explicitly labelled F20 reference. Tuning shows unverified compatibility.
 
-### EMBER Studio
+### Baitermin Studio
 
-![EMBER Studio simulated data](docs/ember/previews/MTools.png)
+![Baitermin Studio simulated data](docs/ember/previews/MTools.png)
 
-### EMBER Boost
+### Baitermin Boost
 
-![EMBER Boost simulated data](docs/ember/previews/MBoost.png)
+![Baitermin Boost simulated data](docs/ember/previews/MBoost.png)
 
-### EMBER Shift
+### Baitermin Shift
 
-![EMBER Shift simulated data](docs/ember/previews/MShift.png)
+![Baitermin Shift simulated data](docs/ember/previews/MShift.png)
 
-### EMBER Thermal
+### Baitermin Thermal
 
-![EMBER Thermal simulated data](docs/ember/previews/MTemps.png)
+![Baitermin Thermal simulated data](docs/ember/previews/MTemps.png)
 
-### EMBER Performance
+### Baitermin Performance
 
-![EMBER Performance simulated data](docs/ember/previews/MLaunch.png)
+![Baitermin Performance simulated data](docs/ember/previews/MLaunch.png)
 
-### EMBER Diagnostics
+### Baitermin Diagnostics
 
-![EMBER Diagnostics simulated data](docs/ember/previews/MCodes.png)
+![Baitermin Diagnostics simulated data](docs/ember/previews/MCodes.png)
 
-### EMBER Service
+### Baitermin Service
 
-![EMBER Service simulated data](docs/ember/previews/MService.png)
+![Baitermin Service simulated data](docs/ember/previews/MService.png)
 
-### EMBER Recorder
+### Baitermin Recorder
 
-![EMBER Recorder simulated data](docs/ember/previews/SaveDiag.png)
+![Baitermin Recorder simulated data](docs/ember/previews/SaveDiag.png)
 
-### EMBER Tuning
+### Baitermin Tuning
 
-![EMBER Tuning simulated data](docs/ember/previews/MGFlasher.png)
+![Baitermin Tuning simulated data](docs/ember/previews/MGFlasher.png)
 
-### EMBER Lights
+### Baitermin Lights
 
-![EMBER Lights simulated data](docs/ember/previews/MStrobe.png)
+![Baitermin Lights simulated data](docs/ember/previews/MStrobe.png)
 
 ## Reproduce the artwork
 

@@ -30,7 +30,7 @@ def hover(app):
         ImageDraw.Draw(icon).line(points, ember.BRONZE, 21, joint="curve")
     im.paste(icon.resize((128, 128), Image.Resampling.LANCZOS), (210, 105),
              icon.getchannel("A").resize((128, 128), Image.Resampling.LANCZOS))
-    for text, y, size, colour in [("E M B E R", 288, 23, ember.BRONZE),
+    for text, y, size, colour in [("Baitermin", 288, 23, ember.BRONZE),
                                   (ember.NAMES[app].split()[1], 340, 54, ember.TEXT)]:
         d.text((274, y), text, font=ember.font(size), fill=colour, anchor="mm")
     return im

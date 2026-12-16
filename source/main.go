@@ -42,9 +42,9 @@ func startAssetServer() (string, error) {
 
 func windowTitle() string {
 	if buildLabel == "" {
-		return "EMBER ID6 Installer"
+		return "Baitermin ID6 Installer"
 	}
-	return "EMBER ID6 Installer - " + buildLabel
+	return "Baitermin ID6 Installer - " + buildLabel
 }
 
 func main() {

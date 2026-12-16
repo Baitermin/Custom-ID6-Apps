@@ -15,12 +15,12 @@ for (const item of require("../apps.json")) {
   assert.equal(result.Needs, app.Needs);
   if (result.Display === app.Display) continue;
   changed++;
-  assert.match(result.Display, /^EMBER /);
+  assert.match(result.Display, /^Baitermin /);
   const old = item.name === "SaveDiag" ? "Save Diagnostics" : item.name;
   assert.ok(result.Display.endsWith(app.Display.slice(old.length)));
 }
 assert.equal(changed, 10);
 const unknown = { Name: "Other", Display: "Future app" };
 assert.equal(project(unknown), unknown);
-assert.equal(project({ Name: "MCodes", Display: "Fehlercodes" }).Display, "EMBER Diagnostics · Fehlercodes");
-console.log("EMBER installer labels and compatibility notes passed");
+assert.equal(project({ Name: "MCodes", Display: "Fehlercodes" }).Display, "Baitermin Diagnostics · Fehlercodes");
+console.log("Baitermin installer labels and compatibility notes passed");

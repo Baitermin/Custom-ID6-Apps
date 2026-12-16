@@ -4,7 +4,7 @@
      plugin knows where the knob is; src/dash_screen.c draws everything over it. OPTION switches the tiles between the
      MPH and KM/H mode sets. -->
 <pluginApps>
-  <pluginApp applicationType="VehicleInformation" applicationWeight="230" text="EMBER Performance">
+  <pluginApp applicationType="VehicleInformation" applicationWeight="230" text="Baitermin Performance">
     <entryButton id="1" action="10" previewModel="950">
       <properties>
         <property id="23" value="2" />
@@ -30,7 +30,7 @@
       <imageIdModel id="951" imageId="59000" />
     </models>
     <hmiStates>
-      <hmiState id="100" text="EMBER Performance">
+      <hmiState id="100" text="Baitermin Performance">
         <optionComponents>
           <button id="30" action="45" text="Units: mph" />
           <button id="31" action="46" text="Units: km/h" />

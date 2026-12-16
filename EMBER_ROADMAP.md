@@ -1,4 +1,4 @@
-# EMBER ID6 · roadmap
+# Baitermin ID6 · roadmap
 
 ## Review and validation before release
 
@@ -23,7 +23,7 @@ These are research tasks only. No new vehicle commands, data collection, animati
 
 ## Keeping up with CalgonDD
 
-Start on a clean review branch based on the latest EMBER changes. Inspect the upstream default branch and commits before integrating. The example uses upstream main. Add the remote only once, checking its URL first.
+Start on a clean review branch based on the latest Baitermin changes. Inspect the upstream default branch and commits before integrating. The example uses upstream main. Add the remote only once, checking its URL first.
 
 ```sh
 git remote -v
@@ -34,4 +34,4 @@ git log --oneline HEAD..upstream/main
 git merge --no-ff --no-commit upstream/main
 ```
 
-Review upstream safety, protocol, installer, licence and identifier changes first. Reconcile aliases in ember.py, set_list_order.py and the WebView map. Regenerate derived resources from the reconciled sources. Never resolve a pack conflict by guessing which binary is newer. Repeat host, archive, hash, staging and target checks. Commit the reviewed result on the integration branch and request review into the EMBER branch. Leave main untouched.
+Review upstream safety, protocol, installer, licence and identifier changes first. Reconcile aliases in ember.py, set_list_order.py and the WebView map. Regenerate derived resources from the reconciled sources. Never resolve a pack conflict by guessing which binary is newer. Repeat host, archive, hash, staging and target checks. Commit the reviewed result on the integration branch and request review into the Baitermin branch. Leave main untouched.

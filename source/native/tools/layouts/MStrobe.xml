@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <pluginApps>
-  <pluginApp applicationType="VehicleInformation" applicationWeight="227" text="EMBER Lights">
+  <pluginApp applicationType="VehicleInformation" applicationWeight="227" text="Baitermin Lights">
     <entryButton id="1" action="10" previewModel="950">
       <properties>
         <property id="23" value="2" />
@@ -51,7 +51,7 @@
       <imageIdModel id="951" imageId="59000" />
     </models>
     <hmiStates>
-      <hmiState id="100" text="EMBER Lights">
+      <hmiState id="100" text="Baitermin Lights">
         <optionComponents>
           <button id="232" action="27" text="Pattern: Wig-wag (high beams L/R)" />
           <button id="233" action="28" text="Pattern: Side chase (indicators L/R)" />

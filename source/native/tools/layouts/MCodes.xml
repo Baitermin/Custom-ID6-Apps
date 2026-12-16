@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <pluginApps>
-  <pluginApp applicationType="VehicleInformation" applicationWeight="234" text="EMBER Diagnostics">
+  <pluginApp applicationType="VehicleInformation" applicationWeight="234" text="Baitermin Diagnostics">
     <entryButton id="1" action="10" previewModel="120">
       <properties>
         <property id="23" value="2" />
@@ -50,7 +50,7 @@
       <imageIdModel id="121" imageId="57020" />
     </models>
     <hmiStates>
-      <hmiState id="100" text="EMBER Diagnostics">
+      <hmiState id="100" text="Baitermin Diagnostics">
         <components>
           <button id="400" action="30" text="Engine Fault Codes">
             <properties>
@@ -295,7 +295,7 @@
           </label>
         </components>
       </hmiState>
-      <hmiState id="106" text="EMBER Diagnostics">
+      <hmiState id="106" text="Baitermin Diagnostics">
         <components>
           <image id="260" model="121">
             <properties>

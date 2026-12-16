@@ -1,15 +1,15 @@
-# EMBER ID6 · review changes
+# Baitermin ID6 · review changes
 
 Branch `ember/design-system` · base `f136362` · source and artwork only
 
 ## Delivered
 
 - Personalised ten application list entries and exact title matches in RHMI pages, generator layouts and the Studio package. Stable identifiers, action IDs, models, weights, ports, worker names and installation locations are unchanged.
-- Added a shared E mark, header generator, ten static list icons, Studio loading artwork and text archive, Boost tile shading, segment highlights and major tick styling.
+- Added a shared B mark, header generator, ten static list icons, Studio loading artwork and text archive, Boost tile shading, segment highlights and major tick styling.
 - Updated the WebView dark palette, focus indication, logo, catalogue display labels and Windows title. Original catalogue keys, compatibility details and warning text remain available. No change to signed downloads or release identity.
 - Added the [audit](EMBER_AUDIT.md), [design system and 10 simulated previews](EMBER_DESIGN_SYSTEM.md), [resource index](docs/ember/resources.tsv), [roadmap](EMBER_ROADMAP.md) and presentation tests.
 
-**Review boundary** — The PNGs are design studies. The custom Studio swatches, round Boost layout and sample menu arrangements are illustrative. The existing screen packs have not been rebuilt. Native UI coverage is limited to the changed source, static resources and generator output. There is no installable EMBER release.
+**Review boundary** — The PNGs are design studies. The custom Studio swatches, round Boost layout and sample menu arrangements are illustrative. The existing screen packs have not been rebuilt. Native UI coverage is limited to the changed source, static resources and generator output. There is no installable Baitermin release.
 
 ## Host verification
 
@@ -32,7 +32,7 @@ The four excluded Go cases were `TestTheBuiltInAppsAreACompletePack`, `TestMHDLi
 ### Native host exceptions
 
 - The service CBS test `test_no_car_still_ends` observed DONE without the expected error record. Transport `test_timeout_is_bounded` measured 2.61 seconds against a 2 second limit. Both failures reproduced with newly compiled workers from unchanged `f136362` in a separate directory. No thresholds or transport logic were changed.
-- MShift screen references require Arial Narrow Bold. The dash screen tests require absent Boost and Thermal image ZIPs and Arial Bold. Both MHD screen suites and the separate MTools accent page comparison require Arial. EMBER uses Liberation Sans for its own Linux renders. It does not substitute a different typeface for those upstream comparisons.
+- MShift screen references require Arial Narrow Bold. The dash screen tests require absent Boost and Thermal image ZIPs and Arial Bold. Both MHD screen suites and the separate MTools accent page comparison require Arial. Baitermin uses Liberation Sans for its own Linux renders. It does not substitute a different typeface for those upstream comparisons.
 
 ## Target status
 

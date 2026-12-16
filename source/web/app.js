@@ -224,16 +224,16 @@ function onAppsDone(r) {
 
 // Keep the signed catalogue's Name and its compatibility notes intact.
 const emberNames = new Map(Object.entries({
-  "MTools": "EMBER Studio",
-  "MBoost": "EMBER Boost",
-  "MShift": "EMBER Shift",
-  "MTemps": "EMBER Thermal",
-  "MLaunch": "EMBER Performance",
-  "MCodes": "EMBER Diagnostics",
-  "MService": "EMBER Service",
-  "SaveDiag": "EMBER Recorder",
-  "MGFlasher": "EMBER Tuning",
-  "MStrobe": "EMBER Lights"
+  "MTools": "Baitermin Studio",
+  "MBoost": "Baitermin Boost",
+  "MShift": "Baitermin Shift",
+  "MTemps": "Baitermin Thermal",
+  "MLaunch": "Baitermin Performance",
+  "MCodes": "Baitermin Diagnostics",
+  "MService": "Baitermin Service",
+  "SaveDiag": "Baitermin Recorder",
+  "MGFlasher": "Baitermin Tuning",
+  "MStrobe": "Baitermin Lights"
 }));
 function emberLabel(app) {
   const title = emberNames.get(app.Name);

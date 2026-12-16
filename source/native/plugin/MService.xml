@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <pluginApps>
-  <pluginApp applicationType="VehicleInformation" applicationWeight="229" text="EMBER Service">
+  <pluginApp applicationType="VehicleInformation" applicationWeight="229" text="Baitermin Service">
     <entryButton id="1" action="10" previewModel="950">
       <properties>
         <property id="23" value="2" />
@@ -134,7 +134,7 @@
       <imageIdModel id="951" imageId="59000" />
     </models>
     <hmiStates>
-      <hmiState id="100" text="EMBER Service">
+      <hmiState id="100" text="Baitermin Service">
         <components>
           <image id="299" model="126">
             <properties>
@@ -818,7 +818,7 @@
           </button>
         </components>
       </hmiState>
-      <hmiState id="196" text="EMBER Service">
+      <hmiState id="196" text="Baitermin Service">
         <components>
           <image id="960" model="951">
             <properties>
