@@ -29,6 +29,9 @@ LOGO_H, LOGO_X = 24, 18
 
 def header(name):
     """The owner's M logo followed by the name ("Shift", ...), on a transparent W x BAND picture."""
+    # Legacy preview callers pass only the suffix, such as "Shift".
+    if "M" + name in ember.NAMES:
+        return ember.header("M" + name, W, BAND, SS)
     big = Image.new("RGBA", (W * SS, BAND * SS), (0, 0, 0, 0))
     d = ImageDraw.Draw(big)
     x0, y0, x1, y1 = _M_BOX

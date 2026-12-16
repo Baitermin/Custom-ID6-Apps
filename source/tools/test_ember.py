@@ -43,6 +43,8 @@ class EmberPresentation(unittest.TestCase):
             with self.subTest(app=app):
                 header = fs_header.header_for(app, None)
                 self.assertEqual(header.size, (1280, 44))
+                if app in ("MShift", "MBoost", "MTemps", "MTools"):
+                    self.assertEqual(fs_header.header(app[1:]).tobytes(), header.tobytes())
                 self.assertLess(header.getbbox()[3], 44)
                 self.assertEqual(preview.picture(app, None).size, (549, 484))
                 with Image.open(SOURCE.parent / "docs/ember/previews" / (app+".png")) as im:

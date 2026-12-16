@@ -44,7 +44,7 @@ PRIVATE = Path(__file__).resolve().parents[1] / "private" / "art" / "previews"  
 
 
 def picture(app_name, make_default):
-    """The owner's own preview (art/previews/<app_name>.png, any size: it is fitted
+    """Use static EMBER artwork for the ten personalised apps. Otherwise use the owner's preview (art/previews/<app_name>.png, any size: it is fitted
     to 549x484 on the dark background) if present, else make_default()."""
     import os
     import ember
