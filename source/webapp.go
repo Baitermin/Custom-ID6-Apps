@@ -23,7 +23,6 @@ import (
 	"fmt"
 	"strings"
 	"sync"
-
 )
 
 type app struct {
@@ -82,15 +81,16 @@ type appInfo struct {
 }
 
 type bootstrapData struct {
-	Theme, Language        string
-	Remembered             bool
-	Head, Gateway, Version string
-	Password               string
-	Display                string
-	Width, Height          int
-	DiagSections           []diagSectionInfo
-	Apps                   []appInfo
-	AppsVersion            string // the app files installs use (built in or downloaded), "" when unstamped
+	Theme, Language           string
+	Remembered                bool
+	Head, Gateway, Version    string
+	Password                  string
+	Display                   string
+	Width, Height             int
+	DiagSections              []diagSectionInfo
+	Apps                      []appInfo
+	AppsSource, BuiltInSource string
+	AppsVersion               string // the app files installs use (built in or downloaded), "" when unstamped
 }
 
 func (a *app) bootstrap() (bootstrapData, error) {
@@ -126,6 +126,14 @@ func (a *app) bootstrap() (bootstrapData, error) {
 		data.Apps = append(data.Apps, info)
 	}
 	data.AppsVersion = a.apps.version
+	data.BuiltInSource = "none"
+	if carriesApps {
+		data.BuiltInSource = builtInArtwork()
+	}
+	data.AppsSource = data.BuiltInSource
+	if a.apps.downloaded {
+		data.AppsSource = "download"
+	}
 	a.apps.mu.Unlock()
 	return data, nil
 }

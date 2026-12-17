@@ -14,8 +14,9 @@ const window = {
   goConnect: async (...args) => { calls.push(["connect", ...args]); return ""; },
   goPullDiagnostics: async (...args) => { calls.push(["diagnostics", ...args]); return ""; },
 };
-const ctx = vm.createContext({ window, document: { getElementById: node, querySelectorAll: () => [], querySelector: () => null }, console, navigator: { language: "en" } });
+const ctx = vm.createContext({ window, document: { body: { style: { setProperty() {} } }, getElementById: node, querySelectorAll: () => [], querySelector: () => null }, console, navigator: { language: "en" } });
 const source = fs.readFileSync(path.join(__dirname, "../web/app.js"), "utf8").replace(/boot\(\);\s*$/, "");
+vm.runInContext(fs.readFileSync(path.join(__dirname, "../web/branding/theme.js"), "utf8"), ctx);
 vm.runInContext(source, ctx);
 vm.runInContext(`
   setBusy = () => {};

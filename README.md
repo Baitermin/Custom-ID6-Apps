@@ -1,4 +1,12 @@
-# Custom ID6 Apps
+# Baitermin ID6 V2
+
+[Interactive offline demo](docs/v2/Baitermin-ID6-V2.html) · [Original, native and V2 gallery](docs/v2/README.md) · [Validation](BAITERMIN_VALIDATION.md) · [Local build](BAITERMIN_LOCAL_BUILD.md)
+
+![Baitermin Boost simulation](docs/v2/Boost.png)
+
+This draft keeps the ten original M app identities. V2 layouts and Grip are simulations. The following upstream instructions and test history do not establish compatibility of this fork.
+
+## Custom ID6 Apps
 
 Native apps for the BMW **NBT Evo ID6** head unit, plus a Windows installer and an Android phone
 app that put them on the car over an ENET cable or a Wi-Fi ENET adapter (Wi-Fi is not tested on a car yet). The apps

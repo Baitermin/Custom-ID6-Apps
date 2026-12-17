@@ -895,6 +895,6 @@ if __name__ == "__main__":
     gear_none = GEAR_BASE + GEAR_CHARS.index("-")   # the gear model's default: no gear yet
     pack, count, ncomp = make_screen_pack.build(
         "MShift", 0x08090B, pictures={k: v for k, v in extra.items() if k != gear_none},
-        extras=[fs_header.pack_extra("Shift"), (GEAR_MODEL,) + GEAR + (gear_none, extra[gear_none])])
+        extras=[fs_header.pack_extra("Shift", "MShift"), (GEAR_MODEL,) + GEAR + (gear_none, extra[gear_none])])
     plain_page.write_plugin_xml("MShift")   # installed XML: page 100 = the plain picture, after the pack is built
     print(f"MShift art: {len(imgs)} images, layout updated; target label at {TARGET_LABEL}; {pack.name} {count} pictures")

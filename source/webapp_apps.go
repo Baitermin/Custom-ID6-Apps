@@ -62,6 +62,7 @@ func (a *app) recheckApps() bool {
 	}
 	if _, _, err := loadStoredPack(packDir()); err != nil {
 		bundled = embeddedPayload
+		defer a.emit("appsreset", nil)
 		if !carriesApps {
 			a.apps.version, a.apps.downloaded = "", false
 			return false

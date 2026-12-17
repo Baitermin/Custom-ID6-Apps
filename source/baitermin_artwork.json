@@ -1,0 +1,142 @@
+{
+  "payload/MBoost/MBoost_ALL_Images.zip": {
+    "custom": "5550812bf7e3dccc3dfedf89f831475a7b2954fe8dea4100f48ea4a1b2ea4b4a",
+    "stock": "2fdeafc9f44878393f6231ece269b1e45fce3408705df6d0fffc233d53b15cd6"
+  },
+  "payload/MBoost/MBoost_screen.pak": {
+    "custom": "520de9135f0fdbdad6a9cbca4b73a25fd5924387ff5e7c6200b85b223fb412ed",
+    "stock": "2cac3271950bddf0421f907d4655bc4c052b3847d8eae185b7e7e78f66cb5b09"
+  },
+  "payload/MCodes/MCodes_ALL_Images.zip": {
+    "custom": "48925436c0d17dff6f6ac1eadf00a433eda651782b61b80533086f8131069dac",
+    "stock": "ce75626dd9bfdc8541a263915d662243187f96cd43241894a8be340180ac164d"
+  },
+  "payload/MCodes/MCodes_screen.pak": {
+    "custom": "05f0bccbac355a913494ab88c399c422c50638a5085bec99382cdef2a6c76101",
+    "stock": "3e6ce93363395ca66f728d307eb66e422ec650c12c6911e55797995780d5bf7c"
+  },
+  "payload/MGFlasher/MGFlasher_ALL_Images.zip": {
+    "custom": "b69a00ea2beaa782fbae2066785a43fc72a80bbaf4bc07ddfbbe64f3ffe4a2f4",
+    "stock": "d1f9a05b7b77b74fc44a620dbbdfcbb13b9469c3f78c37ee7309615e86b9bad6"
+  },
+  "payload/MGFlasher/MGFlasher_screen.pak": {
+    "custom": "81bac934a62f0c84253822c59388ce4b8a4fd21b3aff6c54350636ccb2ecf3b5",
+    "stock": "cb22cc98fe357b538f1fcecb80680c49283b3372e3cfa03da9fcd2450361eb59"
+  },
+  "payload/MLaunch/MLaunch_ALL_Images.zip": {
+    "custom": "91153d7c4c34c6613d281be5b637614aedee9bccab6148579388695d83d9995e",
+    "stock": "73dcc5d6e3c8563de34bb8b27cd2767e77316bb270b782cadbe1a27510b543ad"
+  },
+  "payload/MLaunch/MLaunch_screen.pak": {
+    "custom": "9545d505569d2fa3af6c47cda072bbfe1b242a13f04afa21d99e93b39d564e31",
+    "stock": "b400977a20d185b8e4e8ec94a575539e7bcd302a21c6d9302154b1ed5ba6c431"
+  },
+  "payload/MService/MService_ALL_Images.zip": {
+    "custom": "a04d88884a50f00101fb5a2a2515a7a17e14fa8c7376a8371256ba85d17a5ff0",
+    "stock": "fd5b8378911186c90f3844c05bf15c4224a5f806b3c0e7d2c24cc2cbabab539a"
+  },
+  "payload/MService/MService_screen.pak": {
+    "custom": "ec2bd9d4f7204146b0f2e1cedba48c1ac0328cd04a6e75f9e841effdd690c144",
+    "stock": "5c8ae9efa1f8437a0b84011cff79df8abc4a04e8e3939ec96863befce4c906f9"
+  },
+  "payload/MShift/MShift_ALL_Images.zip": {
+    "custom": "459979e6bafc5373f69a8f850108ee7f61a715a676af45446582161bc17f52a0",
+    "stock": "2e1ae0a4380d67efd99110080f960fe141957a0e971e6a48d6ba958d17757fa8"
+  },
+  "payload/MShift/MShift_screen.pak": {
+    "custom": "0ea7fbadd622535ae604360f20a7f91dce556f306c1ec05c1dbe854a0edf62d6",
+    "stock": "dda66e71b3b8cf51554ba0167aa464ef33e9ebedbf4a95ca8921dccbc1d7e217"
+  },
+  "payload/MStrobe/MStrobe_ALL_Images.zip": {
+    "custom": "20eb2130e6875df21c33a2844baafc3ce99fc72549d816c1682f0d16db525f4c",
+    "stock": "5e4cab6b9d02a370c0c7ed8cbb15c1eb97d0c751ad1646efb919c46878f68763"
+  },
+  "payload/MStrobe/MStrobe_screen.pak": {
+    "custom": "1d08fb8b8016ba2db0c2e98cf6340e0ecd34bb60cc5d6272867d1a6c14f3e276",
+    "stock": "53fbf0b92c69a670eaa201f7cd7cb1269ab5ef4f01acc0b6e9292c44390bcb0f"
+  },
+  "payload/MTemps/MTemps_ALL_Images.zip": {
+    "custom": "6965dcbd00f36a77daa72aa9996016918530958e4b8a773a0fb9fb1e2a7a0445",
+    "stock": "63d442ea93671c6d095e9b08c2132ae8c411cdfaee0dddf68744257275a98867"
+  },
+  "payload/MTemps/MTemps_screen.pak": {
+    "custom": "f3f4b1202131d7bdc6f873ef84f2e42e6a2a0a76d6832ff4b2c3b81f32588744",
+    "stock": "a02bb3bb2f56b14ef921f3983b35e831ed5c213be7f0c45f157d8d1e7076684a"
+  },
+  "payload/MTools/MTools_ALL_Images.zip": {
+    "custom": "90b3546e9c52c3abd6310aad5b882025098c8ec7370ff07019f296cbf15bb7c9",
+    "stock": "f0173e006ce4f9cb93b09fa042d0a0826bb5f83575fd69584af9526827aa002e"
+  },
+  "payload/MTools/MTools_screen.pak": {
+    "custom": "4620366ef8de6dc32b580f48c83b8967ecc96e9d2e313cde2f658d230e1b7fcd",
+    "stock": "78fce4b4034eb4e6846e021dc91ed7d8a79419fef58dacf67f282d3bd5d5f53b"
+  },
+  "payload/MTools/accent-apps.map": {
+    "custom": "ad76033fdb769ed2119a25c15c4accd205242e51784e3a0a4cbcf41d8f676657",
+    "stock": "957fc33f67284ac7953f4b20f69954cc3040f6f36ce2ce630cc7af9b32c6e6c6"
+  },
+  "payload/SaveDiag/SaveDiag_ALL_Images.zip": {
+    "custom": "fdce54c082d52b74837cdd5be63aae6e18ec5e865bf57a559ceb440e36147999",
+    "stock": "5035b9b60b3b4037f48fd78ad0745d96c7b0b9b5a737f7cddcc9a555f2d375bc"
+  },
+  "payload/SaveDiag/SaveDiag_screen.pak": {
+    "custom": "8731e242503c2853ba92ab6ed7ed8254ed23b14b81b61ab6e909c62eb3b98fff",
+    "stock": "c9ceff2da34a71a3b634eef56196d377be50171f3d5cda741284d898373664ae"
+  },
+  "payload/mstrobe-cars/7_Series_750i/MStrobe_ALL_Images.zip": {
+    "custom": "29e99b6ea6a9866134c8821f363b26ec1c82f6782e38e9cb7cde63052f9f45da",
+    "stock": "c80649401d0951462a41c42c547c0400bd21e301a798d28b24006070bba78414"
+  },
+  "payload/mstrobe-cars/7_Series_750i/MStrobe_screen.pak": {
+    "custom": "3e6599d034ff1a086b09b10e9eb34452c5727e0c60651e9551fcba4c22729b3a",
+    "stock": "b56fa569ccf1c5ed1fe9eba5db2ed74c3709138fd87738d6833607240a653494"
+  },
+  "payload/mstrobe-cars/M140i/MStrobe_ALL_Images.zip": {
+    "custom": "53653a7cc94590d3f5731273e18733c7a3440e89761975fbedba5b1091614d4e",
+    "stock": "eb595e537520ae6b5974828e79c2f4784d68159ef512b9e7b6bf63a62d387f6b"
+  },
+  "payload/mstrobe-cars/M140i/MStrobe_screen.pak": {
+    "custom": "b4ff8a7f23986e28aafee0133f99039f5eb290a2d3e71f22c8f3578226d7b153",
+    "stock": "f8d07d947df935855a09c93f2689085a40ed44e89c4e57985f995c44a315481a"
+  },
+  "payload/mstrobe-cars/M2_Competition/MStrobe_ALL_Images.zip": {
+    "custom": "4a4fc8b6943b38bff709b371ee271c98552f263dcd549c4a37b1300105cface6",
+    "stock": "f299ff70a59c7942502d43e258ad8849d6505ea51ea54841604268d48a9c104a"
+  },
+  "payload/mstrobe-cars/M2_Competition/MStrobe_screen.pak": {
+    "custom": "f363cc04dc6ccac332068d0bf8ec1ea6d620e829f555fd5cadcd68e32545e9a9",
+    "stock": "bdd8e7dea930bfa54f78325037078792b23c8b5e897b98573decd964975dd0f0"
+  },
+  "payload/mstrobe-cars/M3_Competition/MStrobe_ALL_Images.zip": {
+    "custom": "37fda66b9dd76c68455028ad7d89384dc7419a6554ed55fc9da96c7af2506a2c",
+    "stock": "837309ccd6e533a23ae8d6b1e8e9fb4fb5dc6bf5a11b59743b040743505b80ec"
+  },
+  "payload/mstrobe-cars/M3_Competition/MStrobe_screen.pak": {
+    "custom": "0510fd5de4c306a570e22be5dcabfcf7dfeac2fef25d12e56148dd4389a20266",
+    "stock": "72d8230afe0f6f4b912c204cd7d5739c903cf54d8dbcf7d8c4bf5a84c55cb228"
+  },
+  "payload/mstrobe-cars/M4_Competition/MStrobe_ALL_Images.zip": {
+    "custom": "4d3519d7fb981cc76c2626c8a9e37eac6c1861cae7c7098842f2c0f91ad353f9",
+    "stock": "071b95efbe1147eb2300352c4075f2244df9769e24d998da91e97d02a5cee311"
+  },
+  "payload/mstrobe-cars/M4_Competition/MStrobe_screen.pak": {
+    "custom": "7313bedb77e2a7cbc66146d5ebda9500cec10107b3092f3ca700b68aa5e62a03",
+    "stock": "fc11d81c44b0f4a33227d4a62f22434b0d6907c7e2d506b3a024ea0c10552b57"
+  },
+  "payload/mstrobe-cars/M5_Competition/MStrobe_ALL_Images.zip": {
+    "custom": "a74172c3d604606e83e2a436a21ef2d9a9a51f408585ebe4061160cafe8d126e",
+    "stock": "efda99c9a2316a86d75cf20e47fd79097d3ee9ea3b9e682c1bc43029c8ce99ad"
+  },
+  "payload/mstrobe-cars/M5_Competition/MStrobe_screen.pak": {
+    "custom": "9bab264e785b9f75eac20eb5bc10374131e2e36c3501db0988a7cd2911330eef",
+    "stock": "5d2c94bdb1e808c1bf2970a0d374716d56d5417d2516afaed96e534fb87bcdf9"
+  },
+  "payload/mstrobe-cars/M6_Competition/MStrobe_ALL_Images.zip": {
+    "custom": "da5d6f2247914e3cca9ed6cff5f329c96494090d911b39afbf7142a246ca027d",
+    "stock": "2c92132dd162203682c40fbf22a72c74a78fa97cdf2e281be0ea8e054f430c7c"
+  },
+  "payload/mstrobe-cars/M6_Competition/MStrobe_screen.pak": {
+    "custom": "7031c450bc3c2369eff29239b83fd9b4ce5426882ac6a55b1192ce60e7186577",
+    "stock": "1688b66b5e6f2a48c40bb2f92b138a28628ac3aa9bc2458e71f3fcd697dfcec2"
+  }
+}

@@ -8,6 +8,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <netinet/in.h>
+#include <signal.h>  // Declare POSIX kill before the test-only macro below.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

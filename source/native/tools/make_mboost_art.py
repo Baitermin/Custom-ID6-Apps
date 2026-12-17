@@ -21,6 +21,7 @@ import math
 import zipfile
 from pathlib import Path
 
+import ember
 from png_small import check_size, small_png
 from PIL import Image, ImageDraw, ImageFont
 
@@ -43,7 +44,7 @@ ARC_W, ARC_H, UNIT_W, UNIT_H = 62, 290, 96, 26
 # Must match kUnitNames in src/mboost.cpp (the strings gauge_core.c's bd_unit_selected returns).
 UNITS = ["psi", "bar", "kPa", "deg", "°C", "°F", "%", "V", "rpm", "km/h", "mph", "g/s", "L/h"]
 
-CHARCOAL_TOP, CHARCOAL_BOTTOM = (26, 30, 35), (17, 20, 23)
+CHARCOAL_TOP, CHARCOAL_BOTTOM = (32, 33, 37), (11, 12, 15)
 EDGE, HIGHLIGHT, OFF_SEGMENT, WELL = (44, 50, 58), (255, 255, 255, 34), (36, 41, 48), (11, 13, 16)
 
 
@@ -96,7 +97,7 @@ def background():
     for row in range(2):
         for col in range(4):
             tile(big, d, col * (TILE_W + GAP), row * (TILE_H + GAP), TILE_W, TILE_H)
-    tile(big, d, 4 * (TILE_W + GAP), 0, HERO_W, PAGE_H, accent=PALETTE[0])
+    tile(big, d, 4 * (TILE_W + GAP), 0, HERO_W, PAGE_H, accent=ember.BRONZE)
     return finish(big, (PAGE_W, PAGE_H))
 
 
@@ -107,8 +108,8 @@ def segment(d, box, colour, lit):
         return
     d.rounded_rectangle(box, 2 * SS, fill=colour + (255,))
     # brighter top edge and a slightly darker lower half: an LED look
-    d.rectangle([x0 + SS, y0 + SS, x1 - SS, y0 + 2 * SS], fill=lighter(colour, 0.45) + (255,))
-    d.rectangle([x0 + SS, (y0 + y1) // 2 + SS, x1 - SS, y1 - SS], fill=darker(colour, 0.12) + (255,))
+    d.rectangle([x0 + SS, y0 + SS, x1 - SS, y0 + 2 * SS], fill=lighter(colour, 0.28) + (255,))
+    d.rectangle([x0 + SS, (y0 + y1) // 2 + SS, x1 - SS, y1 - SS], fill=darker(colour, 0.22) + (255,))
 
 
 def hbar(colours, lit):
@@ -144,13 +145,17 @@ def dial(colour, step):
     big = Image.new("RGBA", (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(big)
     c = s / 2
-    d.ellipse([2 * SS, 2 * SS, s - 2 * SS, s - 2 * SS], fill=(15, 18, 21, 255), outline=EDGE + (255,), width=SS)
+    d.ellipse([2 * SS, 2 * SS, s - 2 * SS, s - 2 * SS], fill=(6, 7, 9, 255), outline=EDGE + (255,), width=SS)
     r = 37 * SS
     box = [c - r, c - r, c + r, c + r]
     start, sweep = 135, 270
     d.arc(box, start, start + sweep, fill=OFF_SEGMENT + (255,), width=7 * SS)
     if step:
         d.arc(box, start, start + sweep * step / DIAL_STEPS, fill=colour + (255,), width=7 * SS)
+    # Outer index marks separate quarter turns without changing the needle scale.
+    for k in range(5):
+        angle = start + sweep * k / 4
+        d.arc([6*SS, 6*SS, s-6*SS, s-6*SS], angle-2, angle+2, fill=ember.BRONZE, width=3*SS)
     for k in range(DIAL_STEPS + 1):   # ticks
         a = math.radians(start + sweep * k / DIAL_STEPS)
         r0, r1 = 27 * SS, (30 if k % 3 else 32) * SS
@@ -185,7 +190,7 @@ def hero_arc(colours, lit):
         a = math.radians(half - k * (span + gap) + gap / 2)
         r0, r1 = radius + 6 * SS, radius + 11 * SS
         d.line([(cx + r0 * math.cos(a), cy + r0 * math.sin(a)), (cx + r1 * math.cos(a), cy + r1 * math.sin(a))],
-               fill=(120, 130, 142, 255), width=SS)
+               fill=ember.DIM, width=2 * SS)
     if lit:
         a = math.radians(half - lit * (span + gap) + gap)
         r0, r1 = radius - 9 * SS, radius + 12 * SS
@@ -228,8 +233,9 @@ RANGE_PALETTES = (0, 1, 3, 7)
 RANGE_VERTICAL = (0, 1, 3, 7, 8)
 
 
-def build():
-    images = {56300: background(), 55500: strip(False), 58399: strip(True)}
+def gauge_images():
+    """Font-independent layers, also used by the resource-only build."""
+    images = {56300: background()}
     for p, colour in enumerate(COLORS):
         if p not in RANGE_PALETTES:
             continue
@@ -250,6 +256,12 @@ def build():
         for step in range(1, STEPS + 1):
             images[55300 + p * STEPS + step] = hero_arc(colours, step)
     images[55300] = hero_arc([OFF_SEGMENT] * STEPS, 0)
+    return images
+
+
+def build():
+    images = gauge_images()
+    images.update({55500: strip(False), 58399: strip(True)})
     for k, unit in enumerate(UNITS):
         images[55450 + k] = unit_picture(unit)
 
