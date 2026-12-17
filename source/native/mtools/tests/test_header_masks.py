@@ -23,11 +23,11 @@ def main():
             raise ValueError(f"Unreviewed artwork for {app}")
         files.append(f"file {app} {path.name} {sha}")
         paths.append(path)
-        # Restrict the experiment to the B and wordmark. No buttons or telemetry.
+        # Restrict the experiment to the line and the supplied wordmark. No buttons or telemetry.
         ox, oy, _, _, pixels = ref.pak_images(data)[55997]
-        end = max(ox+x for x, y in pixels if ox+x < 600)
+        start = 390 if app == "SaveDiag" else 110
         points = {p for p, colour in pixels.items()
-                  if end-124 <= ox+p[0] <= end and oy+p[1] < 44 and ref.orange(colour)}
+                  if start <= ox+p[0] < 650 and oy+p[1] < 44 and ref.orange(colour)}
         spans = ref.spans(points)
         if not spans:
             raise ValueError(app)
@@ -39,7 +39,7 @@ def main():
         scratch.write_text("\n".join(["MTOOLS-ACCENT-APPS 1", *files, *pictures, "end", ""]))
         subprocess.run(["cc", "-O2", str(Path(__file__).with_name("test_public_art.c")),
                         "-lz", "-lm", "-o", binary], check=True)
-        for colour in ["0066FF", "43D397", "E5A365"]:
+        for colour in [c[1:] for c in ember.ACCENTS.values()] + ["27C8BB"]:
             subprocess.run([binary, scratch, colour, *paths], check=True)
 
 

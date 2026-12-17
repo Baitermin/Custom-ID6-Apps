@@ -8,13 +8,10 @@
 </head>
 <body data-theme="dark">
 <div id="menubar" class="menubar">
-  <svg class="brand-logo" viewBox="0 0 48 48" aria-hidden="true">
-    <rect width="48" height="48" rx="8" fill="#060709"/>
-    <path fill="#E5A365" fill-rule="evenodd" d="M13 11h24l6 5-2 6-5 2 4 3-2 6-6 4H5zM20 16h13l-2 5H18zM17 26h13l-2 6H15z"/>
-  </svg>
+  <span class="brand-logo" role="img" aria-label="Baitermin"></span>
   <div class="brand">
-    <span class="brand-title">Baitermin ID6 Installer</span>
-    <span class="brand-sub">Baitermin CLIQUE</span>
+    <span class="brand-title">ID6 Installer</span>
+    <span class="brand-sub">V2 &nbsp; / &nbsp; ID6</span>
   </div>
   <div class="menu" id="menu-file">
     <button class="menu-btn" data-i18n="menuFile"></button>
@@ -35,6 +32,10 @@
       <div id="language-list"></div>
     </div>
   </div>
+  <label class="accent-picker" title="Local installer colour only">
+    <span>UI accent</span>
+    <input id="ui-accent" type="color" value="#e5a365" aria-label="Local installer accent">
+  </label>
 </div>
 
 <div id="apps-bar" class="apps-bar" hidden>
@@ -179,6 +180,7 @@
   </div>
 </div>
 
+<script src="branding/theme.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -34,3 +34,19 @@ for (const AppsSource of ["custom", "download", "stock", "custom", "unknown", "n
   assert.equal(result.Artwork, AppsSource === "custom" ? "Baitermin" : undefined);
   assert.equal(result.Name, "MBoost");
 }
+let choice;
+context.capture = (fn) => { choice = fn; };
+context.use = (v) => { context.version = v; };
+vm.runInContext(`
+  confirmModal = (key, body, args, fn) => capture(fn);
+  selectAppVersion = v => use(v);
+  state.builtInApps = "v2.0.0";
+  state.appsSource = "custom";
+  useAppVersion("v2.0.1");
+`, context);
+assert.equal(context.version, undefined);
+assert.equal(typeof choice, "function");
+choice();
+assert.equal(context.version, "v2.0.1");
+vm.runInContext('useAppVersion("v2.0.0")', context);
+assert.equal(context.version, "v2.0.0");

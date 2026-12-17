@@ -40,17 +40,17 @@ def header(app, width, height, scale):
         return im.convert("RGBA")
 
 
-def badge():
-    from PIL import Image, ImageDraw
-    s = 4
-    im = Image.new("RGBA", (144*s, 44*s))
-    draw = ImageDraw.Draw(im)
-    draw.line((2*s, 11*s, 2*s, 33*s), "#59534F", s)
-    for colour, points in [
-        (BRONZE, [(25,9),(49,9),(55,14),(53,20),(48,22),(52,25),(50,31),(44,35),(17,35)]),
-        (0, [(32,14),(45,14),(43,19),(30,19)]),
-        (0, [(29,24),(42,24),(40,30),(27,30)]),
-    ]:
-        draw.polygon([((5+x*.66)*s, (8+y*.66)*s) for x, y in points], fill=colour)
-    draw.text((47*s, 29*s), "Baitermin", font=font(19*s), anchor="ls", fill=BRONZE)
-    return im.resize((144, 44), Image.Resampling.LANCZOS)
+BRANDING = Path(__file__).resolve().parents[2] / "web/branding"
+
+
+def wordmark(height, accent=BRONZE):
+    """Use only the supplied alpha mask, with uniform aspect-preserving scaling."""
+    from PIL import Image
+    with Image.open(BRANDING / "wordmark.png") as original:
+        alpha = original.getchannel("A")
+        width = round(alpha.width * height / alpha.height)
+        if width > 200 or width < 1:
+            raise ValueError("Check the master wordmark aspect ratio")
+        mark = Image.new("RGBA", (width, height), accent)
+        mark.putalpha(alpha.resize(mark.size, Image.Resampling.LANCZOS))
+        return mark

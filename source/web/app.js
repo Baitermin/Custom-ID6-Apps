@@ -196,6 +196,14 @@ function onAppsVersions(r) {
 }
 
 function useAppVersion(version) {
+  if (state.appsSource === "custom" && version !== state.builtInApps) {
+    confirmModal("artSwitchTitle", "artSwitch", {}, () => selectAppVersion(version));
+    return;
+  }
+  selectAppVersion(version);
+}
+
+function selectAppVersion(version) {
   setBusy(true);
   if (version !== state.builtInApps) setStatus(t("appsDownloading", { pct: 0 }));
   window.goUseAppVersion(version).then((code) => {
@@ -304,7 +312,7 @@ function renderAppLists() {
       if (prefix === "install" && app.Artwork === "Baitermin") {
         const badge = document.createElement("small");
         badge.className = "art-mark";
-        badge.textContent = "B";
+        badge.textContent = "V2";
         badge.title = "Baitermin ID6";
         label.appendChild(badge);
       }
@@ -852,6 +860,13 @@ async function boot() {
   diagSectionList = data.DiagSections || [];
   await applyLanguage(data.Language || navigator.language || "en");
   applyTheme(data.Theme);
+  const picker = el("ui-accent");
+  try { picker.value = localStorage.getItem("id6.installer.accent") || id6Palette.Bronze; } catch {}
+  id6Accent(picker.value, document.body);
+  picker.oninput = () => {
+    id6Accent(picker.value, document.body);
+    try { localStorage.setItem("id6.installer.accent", picker.value); } catch {}
+  };
 
   el("field-head").value = data.Head || ""; // the usual address when nothing is remembered (#50)
   if (data.Remembered) {

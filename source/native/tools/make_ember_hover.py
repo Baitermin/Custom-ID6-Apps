@@ -54,7 +54,9 @@ def make_header(app):
         result.alpha_composite(mark)
         ImageDraw.Draw(result).text((91, 34), "GFlasher", font=ember.font(34), fill="#ECF0F4", anchor="ls")
     end = result.crop((0, 0, 600, 44)).getbbox()[2]
-    result.alpha_composite(ember.badge(), (end+13, 0))
+    # A thin focus line is independent of the logo slot and the M stripes.
+    ImageDraw.Draw(result).line((end+18, 22, end+52, 22), fill=ember.BRONZE, width=2)
+    result.alpha_composite(ember.wordmark(36), (end+66, 4))
     return result
 
 
