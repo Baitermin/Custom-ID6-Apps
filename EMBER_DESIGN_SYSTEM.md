@@ -1,5 +1,7 @@
 # Baitermin ID6 · Baitermin CLIQUE
 
+> Phase 1 record. See [V2 comparison](docs/v2/README.md), [current validation](BAITERMIN_VALIDATION.md) and [local instructions](BAITERMIN_LOCAL_BUILD.md). The latest design keeps M titles and uses the supplied BAITERMIN wordmark.
+
 Design for one quick glance and one obvious controller selection. Keep the primary reading still as values change. Use the same visual identity at launch, in the list and on the installer.
 
 [Simulated screens](#simulated-screens) · [Resource inventory](docs/ember/resources.tsv) · [Build boundaries](EMBER_AUDIT.md)
@@ -38,7 +40,7 @@ Keep warning red independent of any preset. Use text and shape to communicate fo
 
 ## Components
 
-- **Mark** — Two angular counters form a slanted B. Follow with bronze Baitermin and a white application name. Never recolour third-party logos. Retain MG Flasher compatibility attribution.
+- **Mark** — Use the supplied BAITERMIN alpha mask beside the original M title. Never recolour third-party logos. Retain MG Flasher compatibility attribution.
 - **Icons** — Simple line drawings on a 32-unit grid, supersampled into a 128 px symbol. The iDrive list uses a static 549 × 484 image. No vehicle values, animation or data acquisition on hover.
 - **Focus** — Use one bright 3 px outline, a left bar and warm inset shading in concepts. Keep the existing iDrive ring and active badge models. Turning moves focus, pressing selects and BACK returns through the existing hierarchy. Do not rely on touch, colour alone or small gestures.
 - **Buttons** — A 76 px concept row has a left label and a right-aligned value. A selected item remains distinct from an enabled function. Keep unavailable actions dim with a reason. Do not remove any confirmation, tune question or restart warning.

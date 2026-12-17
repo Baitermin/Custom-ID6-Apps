@@ -1,5 +1,7 @@
 # Baitermin ID6 · review changes
 
+> Phase 1 record. See [V2 comparison](docs/v2/README.md), [current validation](BAITERMIN_VALIDATION.md) and [local instructions](BAITERMIN_LOCAL_BUILD.md). The latest design keeps M titles and uses the supplied BAITERMIN wordmark.
+
 Branch `ember/design-system` · base `f136362` · source and artwork only
 
 ## Delivered

@@ -1,5 +1,7 @@
 # Baitermin ID6 · repository audit
 
+> Phase 1 record. See [V2 comparison](docs/v2/README.md), [current validation](BAITERMIN_VALIDATION.md) and [local instructions](BAITERMIN_LOCAL_BUILD.md). The latest design keeps M titles and uses the supplied BAITERMIN wordmark.
+
 Audited Baitermin/Custom-ID6-Apps at `f136362`, based on [CalgonDD/Custom-ID6-Apps](https://github.com/CalgonDD/Custom-ID6-Apps). This branch is a presentation review for an October 2017 BMW 120i F20 LCI M Sport, B48 Gen 1, NBT EVO ID6, NBTevo_Y21432J, 1280 × 480, NBT-AAD and NBTApps Agent. Firmware and vehicle details come from the owner. No compatibility determination was made. The reported Stage 2 calibration, estimated 340 hp / 500 Nm and xHP Stage 3 establish neither the installed Custom Code version nor a safe operating range.
 
 ## App inventory
@@ -19,7 +21,7 @@ Paths below are relative to `source/`. Stable IDs come from `apps.json` and `nat
 | MGFlasher | 252 | [Baitermin Tuning](docs/ember/previews/MGFlasher.png) | make_mgflasher, tune_app, tune_page |
 | MStrobe | 243 | [Baitermin Lights](docs/ember/previews/MStrobe.png) | make_mstrobe_fullscreen, make_mstrobe_cars |
 
-Other catalogue entries keep their upstream names and slots (MHDLive 225, Airplay 248, BM3 251, MHybrid 244 and M Apps / MApps 249). M Apps combines five dashboards and can inherit their regenerated artwork. Its own title, replacement rules and controller routes stay intact. Original names remain in compatibility messages, logs, settings, file names and some embedded page artwork.
+Other catalogue entries keep their upstream names and slots (MHDLive 225, Airplay 248, BM3 251, MHybrid 244 and M Apps / MApps 249). M Apps combines five dashboards and stays at the public baseline. Its own title, replacement rules and controller routes stay intact. Original names remain in compatibility messages, logs, settings, file names and some embedded page artwork.
 
 ## Resource ownership
 
@@ -31,7 +33,7 @@ Other catalogue entries keep their upstream names and slots (MHDLive 225, Airpla
 | native/tools/layouts, native/plugin | Seven detailed design XMLs feed full-screen generators. Installed XML retains the entry, focus, option, preview and action models. Plain loading art is commonly 55998 and full-screen header 55997. IDs vary for the preview itself. Preserve each application's own mapping. |
 | native/mtools/package | MTools has a separate XML and text model 1. Its source text, locale archive and package images must agree. Keep the legacy list pages for reference. |
 | native/tools | preview, add_still_previews, plain_page, fs_header, fs_tiles, fs_pack, tune_page, shift_art and app-specific scripts draw captions, tiles, bars, warning layers and focus rings. make_screen_pack, pack_index and png_small encode and constrain the results. |
-| native/plugin | 34 checked-in screen packs include M Apps, MHD v2 and vehicle variants. Image ZIPs are ignored build products. Text ZIPs often carry placeholders. MTools is a real text database. The current packs retain upstream pixels until regenerated. |
+| native/plugin | 34 checked-in screen packs include M Apps, MHD v2 and vehicle variants. Image ZIPs are ignored build products. Text ZIPs often carry placeholders. MTools is a real text database. V2 updates 17 standalone packs. |
 | native/src, native/mtools/src | C/C++ models and generated headers, controllers, host fakes, screen and worker code. Check embedded colours, palettes and text in the app sources and dash_models headers before moving any labels or changing dimensions. |
 | web, main.go, winres, android | WebView HTML, app.css tokens, app.js catalogue labels, i18n and inline SVG. Windows title comes from main.go. Original executable icons, syso and Android launcher resources remain. Shared web changes may also appear on Android. |
 | docs, ../docs/screenshots | Historical reference designs, car layers and real upstream screenshots. None represents Baitermin running in a car. |
@@ -44,7 +46,7 @@ Arial regular, Bold, Narrow Bold and Black are host dependencies across legacy g
 - Native model changes, live theme propagation beyond the existing map, text embedded in C/C++, additional actions, gauges with new data bindings and renderer changes require a licensed native build. No native sources or generated C headers were edited.
 - The installer embeds the web UI and local payload. The Go catalogue also supports signed app updates. A downloaded upstream pack may show upstream artwork even when the installer uses Baitermin labels. Keep signature validation, release provenance and version checks. Never treat a label as evidence of installed content.
 - See [build instructions](source/docs/BUILD.md), `tools/build_native.py`, `native/build.sh` and the separate MTools build scripts. Native prerequisites include licensed QNX SDP 6.5 ARMv7 little-endian GCC 4.4.2, matching authorised private libAppFramework.A.so and libCoreFramework.A.so, plus the required runtime link inputs. QNX_HOST, QNX_TARGET, QNX_CONFIGURATION, NBTEVO_FRAMEWORKS_DIR and NBTEVO_RUNTIME_DIR select local inputs. Keep these private. Some upstream instructions describe earlier app counts. Use the actual catalogue and staging checks.
-- After resource generation run `python native/tools/set_list_order.py` and its `--check` mode. This final pass restores upstream weights and Baitermin titles. Rebuild dependent M Apps and vehicle variants, index final packs and regenerate the applicable accent map with `native/tools/make_accent_maps.py` before its `--check` pass. Use ID6_PUBLIC=1 for public inputs. Verify XML, every referenced image, archive size and all map hashes, then stage authorised outputs with `tools/stage_payload.py` and run its `--check` mode. The repository enforces image archives under 1,000,000 bytes in its XML test.
+- Follow the [resource-only workflow](BAITERMIN_LOCAL_BUILD.md) and preserve the original XML titles and M Apps bundle.
 - Windows x64 requires Go per go.mod, vendored modules and WebView2. The release builder checks staging, builds the installer, writes archives and checksums and supports signed packs. Review `install.go`, `profiles.go`, `display.go`, `appfiles.go` and rollback tests before release. Firmware matching, conflict checks, confirmations, backup, transactional recovery and removal were left untouched. No release was built.
 
 ## Coexistence and colour
